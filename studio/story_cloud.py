@@ -199,7 +199,7 @@ def slide(text, foot=None, kind=None):
         d.text(((W - d.textlength(ln, font=f)) / 2, y), ln, font=f, fill=FG)
         y += lh
     mark = font(30)
-    m = "毎秒投稿おもしろボケて"
+    m = "1分で読める話｜毎日更新"
     d.text(((W - d.textlength(m, font=mark)) / 2, H - 230), m, font=mark, fill=SUB)
     if foot:
         fs = font(28)
