@@ -70,5 +70,10 @@
    "no": 10
   }
  },
- "pending": null
+ "pending": {
+  "dir": "2026-11-29_1130",
+  "kind": "donden",
+  "part": null,
+  "no": 11
+ }
 }
