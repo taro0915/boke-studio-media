@@ -447,7 +447,8 @@ def build(force=False):
         log("未投稿の pending あり"); return 0
     today = now().date().isoformat()
     # 投稿予定の100分前〜60分後のあいだに作る（作成に10〜15分かかるため、前の回で作っておく）
-    nxt_slot = next((t for t in slots() if t - datetime.timedelta(minutes=100) <= now() < t + datetime.timedelta(minutes=60)), None)
+    # 投稿予定の100分前〜15分後だけ作る（11/29 投稿後の遅い回で次の日の分まで古い設定で作ってしまったため）
+    nxt_slot = next((t for t in slots() if t - datetime.timedelta(minutes=100) <= now() < t + datetime.timedelta(minutes=15)), None)
     slot = f"{today}_{nxt_slot.strftime('%H%M')}" if nxt_slot else f"{today}_{now().hour:02d}"
     if not force and (nxt_slot is None or slot in st["posted"]):
         log("投稿枠ではないので作りません"); return 0
