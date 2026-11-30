@@ -47,7 +47,7 @@ jobs:
           git config user.name "boke-studio-bot"
           git config user.email "boke-studio-bot@users.noreply.github.com"
           git add studio/replied.json 2>/dev/null || true
-          git diff --cached --quiet || (git commit -m "replied state update" && git pull --rebase && git push)
+          git diff --cached --quiet || (git commit -m "replied state update" && git pull --rebase --autostash && git push)
       # 日本語の「1枚1文の話」カルーセル：毎日12時台と22時台に1本ずつ（@omoshiroibokete、PC不要）
       - name: story build
         if: always()
@@ -68,8 +68,8 @@ jobs:
       - name: story save images
         if: always()
         run: |
-          git add studio/stories studio/story_state.json 2>/dev/null || true
-          git diff --cached --quiet || (git commit -m "story build" && git pull --rebase && git push)
+          git add studio/stories studio/story_state.json studio/reports/ig_latest.json 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "story build" && git pull --rebase --autostash && git push)
       - name: story publish
         if: always()
         env:
@@ -83,7 +83,7 @@ jobs:
         if: always()
         run: |
           git add studio/story_state.json 2>/dev/null || true
-          git diff --cached --quiet || (git commit -m "story posted" && git pull --rebase && git push)
+          git diff --cached --quiet || (git commit -m "story posted" && git pull --rebase --autostash && git push)
       # 11/19より前の古い投稿を、毎日15時台に古い順で10件ずつ削除（2026-11-27 本人の依頼）
       - name: cleanup old posts
         if: always()
@@ -96,4 +96,4 @@ jobs:
           elif [ "$h" = "15" ] && [ "${{ github.event_name }}" = "workflow_dispatch" ]; then python studio/cleanup_old.py
           else echo "削除は15時台だけ"; fi
           git add studio/reports/deleted.json 2>/dev/null || true
-          git diff --cached --quiet || (git commit -m "cleanup log" && git pull --rebase && git push)
+          git diff --cached --quiet || (git commit -m "cleanup log" && git pull --rebase --autostash && git push)
