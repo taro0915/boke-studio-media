@@ -28,6 +28,7 @@ THREE_FROM = "2026-12-02"
 # 前後編：水曜と日曜は、お昼に「前編」、夜に「後編」（フォローの理由を作る。2026-11-27 本人OK）
 PART_FROM = "2026-12-02"
 PART_WEEKDAYS = {2, 6}  # 月=0 … 水=2, 日=6
+LESSONS = ""
 PART_NOTE = ""  # 読者テストに渡す注意書き（前編は結末が出ないのが正しい）  # この日から朝7時台（通勤電車）を足して1日3本
 
 
@@ -325,13 +326,46 @@ def reader_check(slides):
     return slides
 
 
+def lessons():
+    """作り方の手引き＋実際の数字から学ぶ（伸びた話と伸びなかった話の1枚目と全文の一部）。"""
+    out = []
+    craft = Path(__file__).parent / "story_craft.md"
+    if craft.exists():
+        out.append("【短編の書き方の手引き】\n" + craft.read_text(encoding="utf-8"))
+    try:
+        rep = json.loads((Path(__file__).parent / "reports" / "ig_latest.json").read_text(encoding="utf-8"))
+        rows = [r for r in rep["rows"] if r.get("story_kind") and r.get("views")]
+        rows.sort(key=lambda r: -r["views"])
+        def first(r):
+            return re.sub(r"^【[^】]*】", "", r.get("first_line", ""))[:60]
+        if len(rows) >= 4:
+            out.append("【実際の数字：よく読まれた1枚目】\n" + "\n".join(f"・{first(r)}（{r['views']:,}回）" for r in rows[:3]))
+            out.append("【実際の数字：読まれなかった1枚目（こうしない）】\n" + "\n".join(f"・{first(r)}（{r['views']:,}回）" for r in rows[-3:]))
+        # 一番伸びた話の全文を、質の手本として渡す（中身はまねしない）
+        st = load_state()
+        top = rows[0]["first_line"] if rows else ""
+        for k in st["posted"]:
+            try:
+                sl = json.loads((OUT / k / "story.json").read_text(encoding="utf-8"))["slides"]
+            except Exception:
+                continue
+            if sl and sl[0][:15] in top:
+                out.append("【いちばん読まれた話の全文（構成と伏線の手本。題材・人物・仕掛けはまねしない）】\n" + "\n".join(sl))
+                break
+    except Exception as e:
+        log("学習データなし:", e)
+    return "\n\n".join(out)
+
+
 def _ask_once(kind, stage=None, extra=""):
+    global LESSONS
+    LESSONS = lessons()
     drafts = []
     base = KINDS[kind] + (f"。今回の舞台は「{stage}」" if stage else "")
     picks = [] if ("続編" in extra or "後編" in extra) else pick_loglines(base, extra)
     for i in range(3):
         idea = f"。\nこの企画で書く：「{picks[i]}」" if i < len(picks) else ""
-        d = claude(PROMPT.format(kind=base + extra + idea))
+        d = claude(LESSONS + "\n\n" + PROMPT.format(kind=base + extra + idea))
         if d and ok([x.strip() for x in d.get("slides", []) if x.strip()]):
             drafts.append(d)
     if not drafts:
