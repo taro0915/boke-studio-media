@@ -334,7 +334,7 @@ def lessons():
         out.append("【短編の書き方の手引き】\n" + craft.read_text(encoding="utf-8"))
     try:
         rep = json.loads((Path(__file__).parent / "reports" / "ig_latest.json").read_text(encoding="utf-8"))
-        rows = [r for r in rep["rows"] if r.get("story_kind") and r.get("views")]
+        rows = [r for r in rep["rows"] if r.get("story_kind") and r.get("story_kind") != "top5" and r.get("views")]
         rows.sort(key=lambda r: -r["views"])
         def first(r):
             return re.sub(r"^【[^】]*】", "", r.get("first_line", ""))[:60]
@@ -475,6 +475,90 @@ def recent_summary(st, n=12):
     return "\n".join(lines)
 
 
+# ---- 「TOP5」投稿（2026-11-30 本人OK）：火曜のお昼＝A、金曜のお昼＝B。顔写真は使わず、行動・口ぐせを文字で ----
+TOP5_FROM = "2026-12-01"
+TOP5_DAYS = {1: "A", 4: "B"}  # 月=0 … 火=1, 金=4
+TOP5_THEME = {
+    "A": "異性が一瞬で冷める『行動』TOP5（例：店員への態度、割り勘のしかた、スマホの扱い）。今回は男性の行動か女性の行動のどちらか一方に絞る",
+    "B": "性格が悪い人がよく言う『口ぐせ』TOP5（例：職場・ママ友・親戚の集まりなどで聞くセリフ）",
+}
+TOP5 = """Instagramで保存・シェアされる「あるあるTOP5」のカルーセルを作ってください。読者は日本の30〜60代。
+テーマ: {theme}
+条件:
+- 見た目や体型・顔・年齢・性別そのものをけなさない。けなすのは「行動」や「言葉」だけ。特定の職業・地域・国籍・病気をからかわない。
+- 「いる、こういう人」と誰かの顔が浮かび、友だちに送りたくなる具体的な場面にする。
+- 題名（1枚目）は25字以内で、思わず続きを見たくなる一文。
+- 第5位→第1位の順。各位は「見出し（15字以内）」と「ひと言の説明（40字以内・なぜ冷めるのか／なぜ性格が悪く聞こえるのか）」。第1位が一番納得できるものに。
+- 文体は大人向け。煽り言葉（まさかの、ヤバすぎ等）や絵文字は使わない。
+- 最近出したTOP5と同じ項目は使わない：
+{recent}
+JSONだけを返す: {{"title": "...", "items": [{{"rank": 5, "head": "...", "body": "..."}}, ... 5個], "question": "コメントを促す問いかけ（30字以内）", "tags": ["#..."]}}"""
+
+
+def top5_type(nxt_slot):
+    if now().date().isoformat() < TOP5_FROM or nxt_slot is None:
+        return None
+    if (nxt_slot.hour, nxt_slot.minute) != (11, 30):
+        return None
+    return TOP5_DAYS.get(now().weekday())
+
+
+def rank_slide(rank, head, body):
+    """TOP5の1位ずつ：順位（小・金）、見出し（大）、説明（小・灰）。"""
+    im = Image.new("RGB", (W, H), TINT["donden"])
+    d = ImageDraw.Draw(im)
+    f1, f2, f3 = font(56), font(76), font(46)
+    head_l = wrap_ja(d, head, f2, W - 220)
+    body_l = sum((wrap_ja(d, t, f3, W - 260) for t in body.split("\n") if t), [])
+    total = 90 + 40 + len(head_l) * 110 + 60 + len(body_l) * 72
+    y = (H - total) // 2 - 40
+    t = f"第{rank}位"
+    d.text(((W - d.textlength(t, font=f1)) / 2, y), t, font=f1, fill=(200, 170, 110)); y += 90 + 40
+    for ln in head_l:
+        d.text(((W - d.textlength(ln, font=f2)) / 2, y), ln, font=f2, fill=(240, 236, 226)); y += 110
+    y += 60
+    for ln in body_l:
+        d.text(((W - d.textlength(ln, font=f3)) / 2, y), ln, font=f3, fill=(170, 170, 175)); y += 72
+    m = "1分で読める話｜毎日更新"
+    fs = font(26)
+    d.text(((W - d.textlength(m, font=fs)) / 2, H - 110), m, font=fs, fill=(120, 120, 125))
+    return im
+
+
+def build_top5(st, typ, key, today):
+    recent = []
+    for k, v in st["posted"].items():
+        if v.get("kind") == "top5":
+            try:
+                recent.append(json.loads((OUT / k / "story.json").read_text(encoding="utf-8"))["slides"][0])
+            except Exception:
+                pass
+    d = claude(TOP5.format(theme=TOP5_THEME[typ], recent="\n".join(recent[-6:]) or "（なし）"), max_tokens=32000, model="claude-opus-5-5")
+    items = sorted(d["items"], key=lambda x: -int(x["rank"]))[:5]
+    out = OUT / key
+    out.mkdir(parents=True, exist_ok=True)
+    no = len(st["posted"]) + 1
+    series = f"あるあるTOP5 No.{no}"
+    slides = [d["title"]] + [f"第{it['rank']}位\n{it['head']}\n\n{it['body']}" for it in items]
+    slide(slides[0], series, "donden").save(out / "1.jpg", quality=90)
+    for i, it in enumerate(items, 2):
+        rank_slide(it["rank"], it["head"], it["body"]).save(out / f"{i}.jpg", quality=90)
+    slide(d["question"] + "\nコメントで教えてください。\n\n思い当たる人がいたら、\nそっと送ってあげてください。", None, "donden").save(out / f"{len(slides)+1}.jpg", quality=90)
+    three = 7 in slot_hours()
+    when = "毎日7時半・11時半・22時半に更新" if three else "毎日11時半と22時半に更新"
+    slide("次の話は、\n今夜22時半に更新します。\nフォローしておくと、\n見逃しません。", when, "donden").save(out / f"{len(slides)+2}.jpg", quality=90)
+    caption = (f"【{series}】{d['title']}\n\n" + "\n".join(f"第{it['rank']}位 {it['head']}" for it in items)
+               + f"\n\n{d['question']} コメントで教えてね👇\n\n思い当たる人がいたら、紙ひこうきのマークで送ってみてください✈️\n\n"
+               + f"{when}。フォローしておくと見逃しません📖\n\n※AIで作成しています。特定の人物を指すものではありません。\n\n"
+               + " ".join(dict.fromkeys((d.get("tags") or [])[:5] + ["#あるある", "#ランキング"])))
+    (out / "caption.txt").write_text(caption, encoding="utf-8")
+    (out / "story.json").write_text(json.dumps({"kind": "top5", "slides": slides}, ensure_ascii=False, indent=1), encoding="utf-8")
+    st["pending"] = {"dir": key, "kind": "top5", "part": None, "no": no}
+    save_state(st)
+    log("作成(TOP5):", key, typ, d["title"])
+    return 0
+
+
 def build(force=False):
     st = load_state()
     if st.get("pending"):
@@ -489,9 +573,12 @@ def build(force=False):
     # 作ると決まったときだけ、最新の数字を取り直す（学習用。読むだけ）
     if os.environ.get("IG_ACCESS_TOKEN"):
         import subprocess
-        subprocess.run([sys.executable, str(Path(__file__).parent / "ig_report.py")], check=False)
+        subprocess.run([sys.executable, str(Path(__file__).parent / "ig_report.py")], check=False, env={**os.environ, "REPORT_PAGES": "1"})  # 最新50件だけ（APIを使いすぎない）
     kind = ROTATION[len(st["posted"]) % len(ROTATION)]
     stage = STAGES[len(st["posted"]) % len(STAGES)] if kind == "sukatto" else None
+    t5 = None if force else top5_type(nxt_slot)
+    if t5:
+        return build_top5(st, t5, slot, today)
     global PART_NOTE
     PART_NOTE = ""
     part, zen_key = None, None

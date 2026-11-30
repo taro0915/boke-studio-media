@@ -15,7 +15,7 @@ st = ROOT / "story_state.json"
 story_by_id = {v.get("media_id"): (k, v.get("kind")) for k, v in (json.loads(st.read_text(encoding="utf-8"))["posted"].items() if st.exists() else [])}
 rows, url = [], f"{uid}/media"
 params = dict(fields="id,timestamp,media_type,caption,like_count,comments_count,permalink", limit=50)
-for _ in range(3):
+for _ in range(int(os.environ.get("REPORT_PAGES", "3"))):
     d = g(url, **params)
     for m in d.get("data", []):
         ins = g(f"{m['id']}/insights", metric="views,reach,saved,shares,total_interactions,follows,profile_visits")
