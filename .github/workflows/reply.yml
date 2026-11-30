@@ -84,7 +84,7 @@ jobs:
         run: |
           git add studio/story_state.json 2>/dev/null || true
           git diff --cached --quiet || (git commit -m "story posted" && git pull --rebase --autostash && git push)
-      # 11/19より前の古い投稿を、毎日15時台に古い順で10件ずつ削除（2026-11-27 本人の依頼）
+      # 11/19より前の古い投稿を、毎日15時台に古い順で20件ずつ削除（2026-11-27 本人の依頼、11-30に20件へ）
       - name: cleanup old posts
         if: always()
         env:

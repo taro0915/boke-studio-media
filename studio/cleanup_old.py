@@ -1,6 +1,6 @@
-"""11/19より前の古い投稿を、古い順に1日10件ずつ削除する（2026-11-27 本人の依頼。削除は取り消せない）。
+"""11/19より前の古い投稿を、古い順に1日20件ずつ削除する（2026-11-27 本人の依頼、11-30に20件へ。削除は取り消せない）。
 - 対象: 2026-11-19 00:00 JST より前に投稿されたものだけ
-- 1日の上限: 10件（急に減ると不自然なため）
+- 1日の上限: 20件（急に減ると不自然なため）
 - 記録: studio/reports/deleted.json（削除した投稿のID・日時・説明文の先頭）
 --check はアクセス許可と対象件数の確認だけ（削除しない）。"""
 import argparse, datetime, json, os, pathlib, requests
@@ -8,7 +8,7 @@ import argparse, datetime, json, os, pathlib, requests
 API = "https://graph.facebook.com/v24.0"
 JST = datetime.timezone(datetime.timedelta(hours=9))
 CUTOFF = datetime.datetime(2026, 11, 19, tzinfo=JST)
-PER_DAY = 10
+PER_DAY = 20
 LOG = pathlib.Path(__file__).parent / "reports" / "deleted.json"
 
 
