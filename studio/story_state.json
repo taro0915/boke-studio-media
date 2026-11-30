@@ -94,5 +94,10 @@
    "no": 13
   }
  },
- "pending": null
+ "pending": {
+  "dir": "2026-11-30_test1226",
+  "kind": "sukatto",
+  "part": null,
+  "no": 14
+ }
 }
