@@ -334,7 +334,7 @@ def lessons():
         out.append("【短編の書き方の手引き】\n" + craft.read_text(encoding="utf-8"))
     try:
         rep = json.loads((Path(__file__).parent / "reports" / "ig_latest.json").read_text(encoding="utf-8"))
-        rows = [r for r in rep["rows"] if r.get("story_kind") and r.get("story_kind") != "top5" and r.get("views")]
+        rows = [r for r in rep["rows"] if r.get("story_kind") and r.get("story_kind") not in ("top5", "iyada") and r.get("views")]
         rows.sort(key=lambda r: -r["views"])
         def first(r):
             return re.sub(r"^【[^】]*】", "", r.get("first_line", ""))[:60]
@@ -678,19 +678,39 @@ def wait_ready(cid, tok):
     raise RuntimeError("コンテナが準備完了になりません")
 
 
+def publish_extra(st, tok, uid):
+    """手作りの投稿（st["extra"]）を指定時刻に出す。{"dir":..., "at":"YYYY-MM-DDTHH:MM", "kind":...}"""
+    for e in list(st.get("extra", [])):
+        at = datetime.datetime.fromisoformat(e["at"]).replace(tzinfo=now().tzinfo)
+        if not (at - datetime.timedelta(minutes=15) <= now() < at + datetime.timedelta(minutes=120)):
+            continue
+        st["pending_saved"], st["pending"] = st.get("pending"), {"dir": e["dir"], "kind": e.get("kind", "extra"), "part": None, "no": None}
+        st["extra"].remove(e)
+        return True
+    return False
+
+
 def publish(dry=False):
     st = load_state()
+    extra = False
+    if not dry and st.get("extra"):
+        extra = publish_extra(st, os.environ["IG_ACCESS_TOKEN"], os.environ["IG_USER_ID"])
+        if extra:
+            save_state(st)
     p = st.get("pending")
     if not p:
         log("pending なし"); return 0
     tok, uid = os.environ["IG_ACCESS_TOKEN"], os.environ["IG_USER_ID"]
-    if not dry and not any(t - datetime.timedelta(minutes=15) <= now() < t + datetime.timedelta(minutes=120) for t in slots()):
+    if not dry and not extra and not any(t - datetime.timedelta(minutes=15) <= now() < t + datetime.timedelta(minutes=120) for t in slots()):
         log("投稿予定の時刻ではありません。pending は次の枠で投稿"); return 0
     if not dry:
         latest = api("GET", f"{uid}/media", tok, fields="timestamp", limit=1).get("data", [])
         if latest:
             lt = datetime.datetime.fromisoformat(latest[0]["timestamp"].replace("+0000", "+00:00"))
             if (now() - lt).total_seconds() < MIN_GAP_SEC:
+                if extra:  # 手作り投稿は戻して次の回へ
+                    st.setdefault("extra", []).insert(0, {"dir": p["dir"], "at": now().strftime("%Y-%m-%dT%H:%M"), "kind": p["kind"]})
+                    st["pending"] = st.pop("pending_saved", None); save_state(st)
                 log("直近に投稿あり。次の回で投稿します"); return 0
     d = OUT / p["dir"]
     files = sorted(d.glob("[0-9]*.jpg"), key=lambda f: int(f.stem))
@@ -722,7 +742,7 @@ def publish(dry=False):
     link = api("GET", mid, tok, fields="permalink").get("permalink", "")
     st["posted"][p["dir"]] = {"time": now().isoformat(timespec="seconds"), "kind": p["kind"], "media_id": mid, "permalink": link,
                               "part": p.get("part"), "no": p.get("no")}
-    st["pending"] = None
+    st["pending"] = st.pop("pending_saved", None) if extra else None
     save_state(st)
     log("投稿完了:", link)
     return 0
