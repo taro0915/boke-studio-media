@@ -65,7 +65,7 @@ jobs:
           d=$(TZ=Asia/Tokyo date +%F); morning=no; { [ "$h" = "06" ] || [ "$h" = "07" ]; } && [ "$d" \> "2026-12-01" ] && morning=yes
           # 投稿の1時間前（11時・21時、12/2からは6時も）に作っておく
           # 作るかどうかの細かい判断はPython側（投稿予定の100分前〜60分後）。ここでは時間帯だけしぼる
-          case "$h" in 09|10|11|12|20|21|22|23) slot=yes;; *) slot=no;; esac
+          case "$h" in 09|10|11|12|16|17|18|20|21|22|23) slot=yes;; *) slot=no;; esac
           if [ "$slot" = "yes" ] || [ "$morning" = "yes" ] || [ "${{ inputs.story_force }}" = "true" ]; then
             sudo apt-get install -y -qq fonts-noto-cjk >/dev/null
             python studio/story_cloud.py build ${{ inputs.story_force && '--force' || '' }}

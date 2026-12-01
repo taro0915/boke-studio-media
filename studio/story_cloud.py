@@ -32,9 +32,19 @@ LESSONS = ""
 PART_NOTE = ""  # 読者テストに渡す注意書き（前編は結末が出ないのが正しい）  # この日から朝7時台（通勤電車）を足して1日3本
 
 
+# 12/2から1日4本：朝7:30＝TOP5(A)、お昼11:30＝話、夕方18:00＝TOP5(B)、夜22:30＝話（2026-12-01 本人の依頼）
+SLOTS4 = [(7, 30), (11, 30), (18, 0), (22, 30)]
+FOUR_FROM = "2026-12-02"
+EXTRA_DAYS = {5}  # 土曜の夕方は「こんな大人は嫌だ」（手作り投稿）なので18:00のTOP5は出さない
+
+
 def slots():
     base = now().replace(second=0, microsecond=0)
-    lst = SLOTS3 if now().date().isoformat() >= THREE_FROM else SLOTS2
+    d = now().date().isoformat()
+    if d >= FOUR_FROM:
+        lst = [x for x in SLOTS4 if not (x == (18, 0) and now().weekday() in EXTRA_DAYS)]
+    else:
+        lst = SLOTS3 if d >= THREE_FROM else SLOTS2
     return [base.replace(hour=h, minute=m) for h, m in lst]
 
 
@@ -512,6 +522,8 @@ JSONだけを返す: {{"title": "...", "items": [{{"rank": 5, "head": "...", "bo
 def top5_type(nxt_slot):
     if now().date().isoformat() < TOP5_FROM or nxt_slot is None:
         return None
+    if now().date().isoformat() >= FOUR_FROM:
+        return {(7, 30): "A", (18, 0): "B"}.get((nxt_slot.hour, nxt_slot.minute))
     if (nxt_slot.hour, nxt_slot.minute) != (11, 30):
         return None
     return TOP5_DAYS.get(now().weekday())
@@ -544,10 +556,10 @@ def build_top5(st, typ, key, today):
     for k, v in st["posted"].items():
         if v.get("kind") == "top5":
             try:
-                recent.append(json.loads((OUT / k / "story.json").read_text(encoding="utf-8"))["slides"][0])
+                recent.append(" / ".join(json.loads((OUT / k / "story.json").read_text(encoding="utf-8"))["slides"][:6]))  # 題名と各位（1日2本になったので中身まで見せて重複を防ぐ）
             except Exception:
                 pass
-    d = claude(TOP5.format(theme=TOP5_THEME[typ], recent="\n".join(recent[-6:]) or "（なし）"), max_tokens=32000, model="claude-opus-5-5")
+    d = claude(TOP5.format(theme=TOP5_THEME[typ], recent="\n".join(recent[-14:]) or "（なし）"), max_tokens=32000, model="claude-opus-5-5")
     items = sorted(d["items"], key=lambda x: -int(x["rank"]))[:5]
     out = OUT / key
     out.mkdir(parents=True, exist_ok=True)
@@ -559,8 +571,10 @@ def build_top5(st, typ, key, today):
         rank_slide(it["rank"], it["head"], it["body"]).save(out / f"{i}.jpg", quality=90)
     slide(d["question"] + "\nコメントで教えてください。\n\n思い当たる人がいたら、\nそっと送ってあげてください。", None, "donden").save(out / f"{len(slides)+1}.jpg", quality=90)
     three = 7 in slot_hours()
-    when = "毎日7時半・11時半・22時半に更新" if three else "毎日11時半と22時半に更新"
-    slide("次の話は、\n今夜22時半に更新します。\nフォローしておくと、\n見逃しません。", when, "donden").save(out / f"{len(slides)+2}.jpg", quality=90)
+    when = ("毎日7時半・11時半・18時・22時半に更新" if 18 in slot_hours() or now().date().isoformat() >= FOUR_FROM
+            else "毎日7時半・11時半・22時半に更新" if three else "毎日11時半と22時半に更新")
+    nxt_t5 = "今日のお昼11時半" if now().hour < 10 else "今夜22時半"
+    slide(f"次の話は、\n{nxt_t5}に更新します。\nフォローしておくと、\n見逃しません。", when, "donden").save(out / f"{len(slides)+2}.jpg", quality=90)
     caption = (f"【{series}】{d['title']}\n\n" + "\n".join(f"第{it['rank']}位 {it['head']}" for it in items)
                + f"\n\n{d['question']} コメントで教えてね👇\n\n思い当たる人がいたら、紙ひこうきのマークで送ってみてください✈️\n\n"
                + f"{when}。フォローしておくと見逃しません📖\n\n※AIで作成しています。特定の人物を指すものではありません。\n\n"
@@ -659,8 +673,9 @@ def build(force=False):
     slide(closing, "※この話はフィクションです", kind).save(out / f"{len(slides) + 1}.jpg", quality=90)
     three = 7 in slot_hours()
     h = now().hour
-    nxt = "今日のお昼11時半" if h < 10 else ("今夜22時半" if h < 17 else ("明日の朝7時半" if three else "明日のお昼11時半"))
-    when = "毎日7時半・11時半・22時半に1話ずつ" if three else "毎日11時半と22時半に1話ずつ"
+    nxt = "今日のお昼11時半" if h < 10 else ("今夜22時半" if h < 17 else ("明日のお昼11時半" if now().date().isoformat() >= FOUR_FROM or not three else "明日の朝7時半"))
+    when = ("毎日11時半と22時半に1話ずつ" if now().date().isoformat() >= FOUR_FROM
+            else "毎日7時半・11時半・22時半に1話ずつ" if three else "毎日11時半と22時半に1話ずつ")
     follow_text = ("後編は、\n今夜22時半に更新します。\nフォローしておくと、\n続きを見逃しません。" if part == "前編"
                    else f"次の話は、\n{nxt}に更新します。\nフォローしておくと、\n見逃しません。")
     slide(follow_text, when, kind).save(out / f"{len(slides) + 2}.jpg", quality=90)
