@@ -117,8 +117,8 @@ def make_reply(comment, context, env):
                           timeout=180)
         out = r.json()["message"]["content"]
     out = re.sub(r"<think>.*?</think>", "", out, flags=re.S).strip().strip("「」\"")
-    out = out.splitlines()[0].strip() if out else ""
-    if not out or len(out) > 60 or re.search(r"https?://|#", out):
+    out = "".join(l.strip() for l in out.splitlines()) if out else ""
+    if not out or len(out) > 90 or re.search(r"https?://|#", out):
         return ""
     return out
 

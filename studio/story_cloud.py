@@ -257,10 +257,10 @@ MIN_SCORE = 56  # 70点満点（7軸・文章の質を追加 11/29）。これ�
 HIT_SAMPLE = "部長が全社員の前で読み上げたのは、私が書いた部長自身の退職願だった。"  # 実績5.3万回・フォロー3
 
 
-def ask_claude(kind, stage=None, extra=""):
+def ask_claude(kind, stage=None, extra="", tries=3, strict=True):
     """3本書く→採点→最高点が基準未満なら1回だけ書き直し、良い方を採る。"""
     best = None
-    for attempt in range(2):
+    for attempt in range(tries):  # 12/1 51点のパンの話が「話が入ってこない」と言われた → 3回まで書き直す
         r = _ask_once(kind, stage, extra)
         sc = r[3]
         log(f"試行{attempt+1}: 最高点 {sc}")
@@ -268,7 +268,16 @@ def ask_claude(kind, stage=None, extra=""):
             best = r
         if sc >= MIN_SCORE:
             break
+    if strict and best[3] < FLOOR_SCORE:
+        raise LowScore(f"{kind}: 最高 {best[3]} 点（{FLOOR_SCORE}点未満）")
     return best[0], best[1], best[2]
+
+
+class LowScore(Exception):
+    pass
+
+
+FLOOR_SCORE = 53  # これ未満は出さない（ジャンルを変えて作り直す）
 
 
 LOGLINES = """あなたはヒット連発の短編ドラマの企画担当です。日本の30〜60代がスマホで読む「1枚1文」の話の企画を出してください。
@@ -623,7 +632,13 @@ def build(force=False):
         if rec:
             extra += ("。\n最近出した話（1枚目…最後の1枚）は次のとおり。これらと舞台・相手役・仕返しの手口・決めゼリフの形・1枚目の仕掛け（スマホを見たら〜、請求書が〜など）が似た話は書かない。伸びた話のまねもしない。"
                       "ただし『職場で手柄を取られた主人公が最後に見返す』型は一番読まれているので、舞台・決め手・セリフを変えれば使ってよい。ただし相手役の肩書き（部長・理事長・義母など）は、最近の話で使ったものと同じにしない：\n" + rec)
-    slides, question, tags = ask_claude(kind, stage, extra)
+    try:
+        slides, question, tags = ask_claude(kind, stage, extra, strict=(part is None))
+    except LowScore as e:
+        log("点が低いのでジャンルを変えて作り直し:", e)
+        extra = re.sub(r"。返し方の型は「.*?（会社以外の舞台で上司や部長を出さない）", "", extra, flags=re.S)
+        kind = "donden" if kind != "donden" else "naki"
+        slides, question, tags = ask_claude(kind, stage, extra, tries=2, strict=False)
     key = slot if not force else f"{today}_test{now().strftime('%H%M')}"
     out = OUT / key
     out.mkdir(parents=True, exist_ok=True)
