@@ -15,8 +15,9 @@ OLLAMA = "http://localhost:11434/api/chat"
 MODEL = "qwen3:14b"
 MAX_PER_RUN = 3
 DAYS = 7
-NG = ["死ね", "しね", "殺す", "ころす", "きもい", "キモい", "うざ", "ブス", "カス", "ゴミ", "バカ", "ばか", "アホ",
-      "副業", "稼げ", "儲か", "DM", "ＤＭ", "フォロバ", "相互", "投資", "LINE", "ライン追加"]
+ABUSE = ["死ね", "しね", "殺す", "ころす", "きもい", "キモい", "うざ", "ブス", "カス", "ゴミ", "バカ", "ばか", "アホ",
+         "つまらな", "つまんな", "意味わから", "下手", "ヘタ"]  # 12/1 本人の依頼で、悪口にも落ち着いて返す
+NG = ["副業", "稼げ", "儲か", "DM", "ＤＭ", "フォロバ", "相互", "投資", "LINE", "ライン追加"]  # 宣伝は返さない
 
 SYSTEM = """あなたはInstagramアカウント「1分で読める話｜毎日更新」の中の人です。1枚1文で読む短い創作の話（スカッとする話、どんでん返し、泣ける話など）と、あるあるTOP5を毎日投稿しています。
 フォロワーのコメントに返信します。ルール:
@@ -103,8 +104,12 @@ def skip_reason(text):
     return ""
 
 
-def make_reply(comment, context, env):
-    user = f"この投稿の中身:\n{context or '（不明）'}\n\nコメント: {comment}\n\n返信:"
+ABUSE_NOTE = ("\n\n【このコメントは悪口・きつい感想です】言い返さない。相手を責めない。皮肉も言わない。"
+              "読んでくれたことにお礼を言い、伝わらなかった所があれば次に生かすと短く返す。脅しの言葉には触れない。")
+
+
+def make_reply(comment, context, env, abuse=False):
+    user = f"この投稿の中身:\n{context or '（不明）'}\n\nコメント: {comment}" + (ABUSE_NOTE if abuse else "") + "\n\n返信:"
     if env.get("ANTHROPIC_API_KEY"):  # .env にキーがあれば Claude、なければPCの無料AI
         r = requests.post("https://api.anthropic.com/v1/messages", timeout=60,
                           headers={"x-api-key": env["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01"},
@@ -157,13 +162,14 @@ def main():
                 done.add(cid); continue  # 手で返信済み
             if datetime.datetime.fromisoformat(c["timestamp"].replace("+0000", "+00:00")) < since:
                 continue
+            abuse = any(w in text for w in ABUSE)
             why = skip_reason(text)
             if why:
                 print(f"SKIP({why}) @{user}: {text[:40]}"); done.add(cid); continue
             if ctx is None:
                 ctx = post_context(m["id"], texts)
             fixed = json.loads((ROOT / "reply_fixed.json").read_text(encoding="utf-8")) if (ROOT / "reply_fixed.json").exists() else {}
-            reply = next((v for k, v in fixed.items() if k in f"@{user} {text}"), None) or make_reply(text, ctx, env)
+            reply = next((v for k, v in fixed.items() if k in f"@{user} {text}"), None) or make_reply(text, ctx, env, abuse)
             if not reply:
                 print(f"SKIP(返信文NG) @{user}: {text[:40]}"); continue
             print(f"@{user}: {text[:60]}\n  → {reply}")
