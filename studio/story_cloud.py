@@ -192,10 +192,15 @@ TINT = {"sukatto": (38, 44, 54), "shuraba": (52, 36, 36), "donden": (40, 40, 48)
 def slide(text, foot=None, kind=None):
     im = Image.new("RGB", (W, H), TINT.get(kind, BG))
     d = ImageDraw.Draw(im)
-    f = font(62)
-    lines = sum((wrap_ja(d, t, f, W - 260) for t in text.split("\n") if t), [])
-    lh = 112
+    # 長い文（最後の問いかけなど）が上にはみ出して1行目が切れた（12/1 コメントで指摘）→ 入るまで字を小さくする
+    for size in (62, 56, 50, 46, 42):
+        f = font(size)
+        lines = sum((wrap_ja(d, t, f, W - 260) for t in text.split("\n") if t), [])
+        lh = int(size * 1.8)
+        if len(lines) * lh <= 860:
+            break
     y = 330 - (len(lines) - 3) * lh // 2 if len(lines) > 3 else 330
+    y = max(140, y)
     for ln in lines:
         d.text(((W - d.textlength(ln, font=f)) / 2, y), ln, font=f, fill=FG)
         y += lh
