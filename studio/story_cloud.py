@@ -50,7 +50,7 @@ def slots():
 
 def slot_hours():
     return [t.hour for t in slots()]
-MIN_GAP_SEC = 4 * 3600  # 前の話から4時間あける（11/26 遅れて動いた回で90分後にもう1本出たため）
+MIN_GAP_SEC = int(2.5 * 3600)  # 前の投稿から2.5時間あける（11/26 遅れて動いた回で90分後にもう1本出たため。12/1 写真の投稿を15時に足すため4→2.5時間）
 W, H = 1080, 1350
 BG, FG, SUB = (43, 43, 43), (236, 233, 226), (150, 147, 140)
 SERIF = ["/usr/share/fonts/opentype/noto/NotoSerifCJK-Medium.ttc", "/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc"]
