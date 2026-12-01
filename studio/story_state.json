@@ -110,7 +110,12 @@
    "no": 15
   }
  },
- "pending": null,
+ "pending": {
+  "dir": "2026-12-01_2230",
+  "kind": "naki",
+  "part": null,
+  "no": 16
+ },
  "extra": [
   {
    "dir": "2026-12-02_1500_iyada",
