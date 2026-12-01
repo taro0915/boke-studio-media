@@ -111,11 +111,5 @@
   }
  },
  "pending": null,
- "extra": [
-  {
-   "dir": "2026-12-01_1800_iyada",
-   "at": "2026-12-01T17:50",
-   "kind": "iyada"
-  }
- ]
+ "extra": []
 }
