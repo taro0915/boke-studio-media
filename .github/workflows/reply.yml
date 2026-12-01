@@ -13,6 +13,10 @@ on:
         description: "日本語の話カルーセルを時刻に関係なく1本作る（投稿はテストのみ）"
         type: boolean
         default: false
+      reply_now:
+        description: "時間に関係なく今すぐ返信する（最大10件）"
+        type: boolean
+        default: false
       cleanup_check:
         description: "古い投稿の削除：許可と対象の確認だけ（削除しない）"
         type: boolean
@@ -40,6 +44,7 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           REPLY_LANG: ja
+          REPLY_NOW: ${{ inputs.reply_now && 'true' || 'false' }}
         run: python studio/auto_reply_cloud.py ${{ (github.event_name == 'schedule' || inputs.send) && '--send' || '' }}
       - name: save state
         if: always()

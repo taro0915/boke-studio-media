@@ -18,26 +18,16 @@ DAYS = 7
 NG = ["死ね", "しね", "殺す", "ころす", "きもい", "キモい", "うざ", "ブス", "カス", "ゴミ", "バカ", "ばか", "アホ",
       "副業", "稼げ", "儲か", "DM", "ＤＭ", "フォロバ", "相互", "投資", "LINE", "ライン追加"]
 
-SYSTEM = """あなたはInstagramアカウント「おもしろボケテ」の中の人です。AIで作った写真に一言ボケを付けるカルーセルを投稿しています。
+SYSTEM = """あなたはInstagramアカウント「1分で読める話｜毎日更新」の中の人です。1枚1文で読む短い創作の話（スカッとする話、どんでん返し、泣ける話など）と、あるあるTOP5を毎日投稿しています。
 フォロワーのコメントに返信します。ルール:
-- 日本語で1文、30字以内。フレンドリーなタメ口寄りの丁寧語。絵文字は0〜1個。
-- コメントがボケ（写真への一言）なら、具体的に面白がって褒める。「座布団1枚！」のような大喜利っぽい返しも可。
-- 何枚目が面白かった、という感想なら、その枚数のボケに触れてお礼。
+- 日本語で1〜2文、40字以内。ていねい語で、かたすぎない。絵文字は0〜1個。
+- 話の感想には、話の中身（人物や場面）に具体的に触れてお礼を言う。
+- 最後の問いかけへの答え（「私なら教える」など）には、その考えを受け止めて短く返す。どちらが正しいかは決めつけない。
+- 誤字や読めない所などの指摘には、お礼を言い、次から直すと伝える。
 - 質問には分かる範囲で短く答える。分からないことは言わない。約束・宣伝・リンク・ハッシュタグは書かない。
-- 写真がAIかと聞かれたら「AIで作った写真です」と正直に答える。ボケを人が書いたとは言わない（「人力」「手書き」などと言わない）。
-- 画像の下の投稿者名（地名・年齢・名前）について「誰？」「実在するの？」「本人？」と聞かれたら、実在するとも架空とも言わず「それはナイショです🤫ご想像にお任せします！」のように楽しく濁す。「個人情報」「本人に伝えます」など実在の人だと思わせる言い方はしない。
-- 返信文だけを出力する。カギカッコや説明は付けない。
-- 相手のコメントを「宣伝」「スパム」「ネタ」などと分類・説明しない。コメントの中身に直接乗っかる。
-- 相手のボケを言い換えたり説明したりしない。ツッコむか、笑って褒めるか、乗っかる。
-- 一番大事なのは、相手を気持ちよくさせること。「センスある」「完敗です」「本家より面白い」のように、こちらが負けを認めるくらい持ち上げる。
-- 相手がまたコメントしたくなる一言を、2回に1回くらい添える（「次の写真もボケ待ってます！」など）。毎回同じ言い回しにしない。
-
-例:
-コメント: 定時で帰れるのはこいつだけ → それ一番うらやましいやつ😂完全に負けました！
-コメント: 3枚目で吹いた → 3枚目わかってもらえて嬉しいです！ありがとうございます
-コメント: うちの旦那もこれ → 全国の旦那さん同じでした😂教えてくれてありがとうございます
-コメント: 大好評 盆栽の散歩代行（1回300円） → 本家のボケより面白いです😂次もお願いします！
-コメント: これAI？ → 写真はAIで作ってます！楽しんでもらえたら嬉しいです"""
+- 実話かと聞かれたら「AIで作った創作のお話です」と正直に答える。
+- 相手のコメントを分類・説明しない。同じ言い回しを毎回使わない。
+- 返信文だけを出力する。カギカッコや説明は付けない。"""
 
 
 SYSTEM_EN = """You run the Instagram account @captionthis.daily: AI-generated photos with funny one-line captions.
@@ -76,7 +66,19 @@ def boke_texts():
 
 
 def post_context(media_id, texts):
-    """投稿のボケ一覧（何枚目に何が書いてあるか）。"""
+    """投稿の中身。話カルーセルなら本文、旧ボケ投稿ならボケ一覧。"""
+    sp = ROOT / "story_state.json"
+    if sp.exists():
+        for folder, v in json.loads(sp.read_text(encoding="utf-8")).get("posted", {}).items():
+            if v.get("media_id") == media_id:
+                j = ROOT / "stories" / folder / "story.json"
+                if j.exists():
+                    d = json.loads(j.read_text(encoding="utf-8"))
+                    sl = d.get("slides", [])
+                    sl = [x if isinstance(x, str) else json.dumps(x, ensure_ascii=False) for x in sl]
+                    return "\n".join(f"{i}枚目: {x}" for i, x in enumerate(sl, 1)) + (f"\n最後の問いかけ: {d.get('question')}" if d.get("question") else "")
+                c = ROOT / "stories" / folder / "caption.txt"
+                return c.read_text(encoding="utf-8")[:600] if c.exists() else ""
     p = ROOT / "posted.json"
     if not p.exists():
         return ""
@@ -102,7 +104,7 @@ def skip_reason(text):
 
 
 def make_reply(comment, context, env):
-    user = f"この投稿のボケ:\n{context or '（不明）'}\n\nコメント: {comment}\n\n返信:"
+    user = f"この投稿の中身:\n{context or '（不明）'}\n\nコメント: {comment}\n\n返信:"
     if env.get("ANTHROPIC_API_KEY"):  # .env にキーがあれば Claude、なければPCの無料AI
         r = requests.post("https://api.anthropic.com/v1/messages", timeout=60,
                           headers={"x-api-key": env["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01"},
@@ -127,7 +129,11 @@ def main():
     from zoneinfo import ZoneInfo as _Z
     _n = _dt.datetime.now(_Z("Asia/Tokyo")); _d = _n.date().isoformat()
     _hours = set() if _d <= "2026-11-28" else ({21} if _d <= "2026-12-01" else {12, 21})
-    if _n.hour not in _hours:
+    now_mode = os.environ.get("REPLY_NOW") == "true"  # 本人の依頼で今すぐ返す（12/1）
+    if now_mode:
+        global MAX_PER_RUN
+        MAX_PER_RUN = 10
+    if _n.hour not in _hours and not now_mode:
         print("返信はブロック明けで控えめ（〜11/28休み、〜12/1は21時、以降12時と21時）。今回はスキップ"); return 0
     send = "--send" in sys.argv
     env = dict(os.environ)
@@ -156,7 +162,8 @@ def main():
                 print(f"SKIP({why}) @{user}: {text[:40]}"); done.add(cid); continue
             if ctx is None:
                 ctx = post_context(m["id"], texts)
-            reply = make_reply(text, ctx, env)
+            fixed = json.loads((ROOT / "reply_fixed.json").read_text(encoding="utf-8")) if (ROOT / "reply_fixed.json").exists() else {}
+            reply = next((v for k, v in fixed.items() if k in f"@{user} {text}"), None) or make_reply(text, ctx, env)
             if not reply:
                 print(f"SKIP(返信文NG) @{user}: {text[:40]}"); continue
             print(f"@{user}: {text[:60]}\n  → {reply}")
