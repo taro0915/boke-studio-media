@@ -148,14 +148,17 @@
    "permalink": "https://www.instagram.com/p/DgcKXUAEn8U/",
    "part": null,
    "no": 20
+  },
+  "2026-12-02_2230": {
+   "time": "2026-12-02T22:23:48+09:00",
+   "kind": "sukatto",
+   "media_id": "18161300149519536",
+   "permalink": "https://www.instagram.com/p/Dgcp1pCm9D-/",
+   "part": "後編",
+   "no": 18
   }
  },
- "pending": {
-  "dir": "2026-12-02_2230",
-  "kind": "sukatto",
-  "part": "後編",
-  "no": 18
- },
+ "pending": null,
  "extra": [
   {
    "dir": "2026-12-01_1800_iyada",
