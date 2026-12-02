@@ -150,7 +150,12 @@
    "no": 20
   }
  },
- "pending": null,
+ "pending": {
+  "dir": "2026-12-02_2230",
+  "kind": "sukatto",
+  "part": "後編",
+  "no": 18
+ },
  "extra": [
   {
    "dir": "2026-12-01_1800_iyada",
