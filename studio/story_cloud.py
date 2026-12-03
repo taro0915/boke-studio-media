@@ -193,7 +193,11 @@ def wrap_ja(draw, text, f, maxw):
                     lines[i - 1] += l; del lines[i]; changed = True; break
                 if i + 1 < len(lines) and W_(l + lines[i + 1]) <= maxw:
                     lines[i + 1] = l + lines[i + 1]; del lines[i]; changed = True; break
-    return lines
+    # 行頭に閉じカッコや句読点が来ないようにする（12/3「」と思ってる」が行頭に来た）
+    for i in range(1, len(lines)):
+        while lines[i] and lines[i][0] in "」』）、。！？…ー":
+            lines[i - 1] += lines[i][0]; lines[i] = lines[i][1:]
+    return [l for l in lines if l]
 
 
 TINT = {"sukatto": (38, 44, 54), "shuraba": (52, 36, 36), "donden": (40, 40, 48), "unlucky": (46, 44, 38), "naki": (43, 43, 43)}
@@ -612,6 +616,8 @@ MEISAKU = """著作権の切れた名作の筋を使って、Instagramの1枚1�
 - 2枚目から最後の前まで：10〜12枚。1枚40字以内。短く、テンポよく。説明しすぎない。
 - 一番の山場（結末）は、最後から2〜3枚目に置く。読者が「えっ」となる1文を、それだけで1枚にする。
 - 原作を知らない人にも、筋が一回で分かること。
+- どの1枚も、話を1歩前に進める出来事を必ず書く。ツッコミは出来事の文のあとに短く添えるだけ。ツッコミだけの1枚は、全体で2枚まで（結末のあとの「オチのひと言」は除く）。
+- 結末の種明かしは1つだけ。読者が覚えておくべき事実（伏線）は2つまで。
 - 最後に、読者が答えやすい2択の問いを1つ（questionに入れる。例「あなたなら〜する？しない？」）。
 - 差別、下品な言葉、実在の人や会社の名前は使わない。
 
