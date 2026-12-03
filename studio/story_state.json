@@ -175,7 +175,12 @@
    "src": null
   }
  },
- "pending": null,
+ "pending": {
+  "dir": "2026-12-03_1800",
+  "kind": "top5",
+  "part": null,
+  "no": 24
+ },
  "extra": [
   {
    "dir": "2026-12-12_1800_iyada",
