@@ -363,7 +363,11 @@ TEXTLINT_DIR = Path(__file__).parent / "textlint"
 LINTFIX = """次の話（1枚1文のカルーセル）を日本語チェックにかけたら、下の指摘が出ました。指摘された枚だけを、意味と話の流れを変えずに読みやすく直してください。
 - 長い漢数字（例: 一万四千二百二十九円）は算用数字（14,229円）にする。漢字が5字以上続く所は、ひらがなや言い換えでほどく
 - 同じ助詞の重なり、二重否定、ら抜き、重複した言い回しを直す
-- 1枚40字以内。大人向けの小説の文体は崩さない。指摘のない枚は出さない
+- 1枚に文が2つある枚は、1文にまとめる（セリフの前の地の文はそのままでよい）。煽り言葉は消して出来事で見せる
+- 「登場人物が4人目」の指摘は、その人物を消すか、すでに出ている人物に役を移す。その人物が出てくる枚はすべて直してよい
+- 「1枚目に数字かセリフがない」の指摘は、1枚目の意味と驚きを変えずに、具体的な数字かセリフを1つ入れる
+- 「2回目の回想」の指摘は、回想をやめて今の出来事として書く
+- 1枚40字以内。大人向けの小説の文体は崩さない。指摘に関係ない枚は出さない
 【指摘】
 {notes}
 【話】
@@ -381,7 +385,7 @@ def textlint_issues(slides):
         f.write("\n\n".join(x.replace("\n", " ") for x in slides) + "\n")
         path = f.name
     try:
-        r = subprocess.run([str(bin_), "--format", "json", path], cwd=TEXTLINT_DIR, capture_output=True, text=True, timeout=120)
+        r = subprocess.run([str(bin_), "--rulesdir", "rules", "--format", "json", path], cwd=TEXTLINT_DIR, capture_output=True, text=True, timeout=120)
         msgs = json.loads(r.stdout or "[]")[0]["messages"] if r.stdout.strip() else []
     except Exception as e:
         log("textlintに失敗:", e)
