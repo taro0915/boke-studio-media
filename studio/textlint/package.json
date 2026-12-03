@@ -1,0 +1,9 @@
+{
+  "name": "story-textlint",
+  "private": true,
+  "description": "話カルーセルの日本語チェック（無料・AIを使わない）",
+  "dependencies": {
+    "textlint": "14.8.4",
+    "textlint-rule-preset-ja-technical-writing": "12.1.0"
+  }
+}

@@ -318,7 +318,7 @@ READER = """あなたは初めてこの話を読む、ふつうの50代の読者
 JSONだけを返す: {{"summary": "...", "why": "...", "unclear": [{{"no": 番号, "reason": "..."}}], "understood": true/false}}"""
 
 FIX = """次の話は、読者に『わかりにくい』と言われました。指摘された所だけを直して、一度で誰でもわかる話にしてください。
-話の流れ・つかみ（1枚目）・オチは変えない。1枚1文・40字以内・枚数は13〜17枚。大人向けの小説の文体を崩さない。時間は前から順に。
+話の流れ・つかみ（1枚目）・オチは変えない。1枚1文・40字以内・枚数は{n}。{style}時間は前から順に。
 【読者の指摘】
 {notes}
 【話】
@@ -337,21 +337,83 @@ def pick_loglines(kind_text, recent):
     return picks[:3]
 
 
-def reader_check(slides):
+READER_MODEL = "claude-haiku-5-5"  # 12/4 読者役は一番軽いモデルに（ふつうの読者に近く、わからない所で止まりやすい。費用も安い）
+
+
+def reader_check(slides, style="大人向けの小説の文体を崩さない。", n="13〜17枚", note=""):
     """別のAIに『初めての読者』として読ませ、わからない所があれば直す（最大2回）。"""
     for _ in range(2):
         body = "\n".join(f"{i}. {x}" for i, x in enumerate(slides, 1))
-        r = claude(PART_NOTE + READER.format(body=body))
+        r = claude(PART_NOTE + note + READER.format(body=body), max_tokens=8000, model=READER_MODEL)
         if not r:
             return slides
         log("読者テスト:", r.get("summary", "")[:80], "| わかりにくい:", r.get("unclear"))
         if r.get("understood") and not r.get("unclear"):
             return slides
-        f = claude(FIX.format(notes=json.dumps(r, ensure_ascii=False), body=body), max_tokens=24000, model="claude-opus-5-5")
+        f = claude(FIX.format(notes=json.dumps(r, ensure_ascii=False), body=body, style=style, n=n), max_tokens=24000, model="claude-opus-5-5")
         new = [x.strip() for x in (f or {}).get("slides", []) if x.strip()]
-        if not new or not ok(new):
+        if not new or not (ok(new) or n != "13〜17枚" and all(len(x) <= 60 for x in new)):
             return slides
         slides = new
+    return slides
+
+
+TEXTLINT_DIR = Path(__file__).parent / "textlint"
+
+LINTFIX = """次の話（1枚1文のカルーセル）を日本語チェックにかけたら、下の指摘が出ました。指摘された枚だけを、意味と話の流れを変えずに読みやすく直してください。
+- 長い漢数字（例: 一万四千二百二十九円）は算用数字（14,229円）にする。漢字が5字以上続く所は、ひらがなや言い換えでほどく
+- 同じ助詞の重なり、二重否定、ら抜き、重複した言い回しを直す
+- 1枚40字以内。大人向けの小説の文体は崩さない。指摘のない枚は出さない
+【指摘】
+{notes}
+【話】
+{body}
+JSONだけを返す: {{"fixes": [{{"no": 枚の番号, "text": "直した1文"}}]}}"""
+
+
+def textlint_issues(slides):
+    """無料の日本語チェック（textlint）。指摘を [(枚番号, 内容)] で返す。使えないときは空。"""
+    import subprocess, tempfile
+    bin_ = TEXTLINT_DIR / "node_modules" / ".bin" / "textlint"
+    if not bin_.exists():
+        return []
+    with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as f:
+        f.write("\n\n".join(x.replace("\n", " ") for x in slides) + "\n")
+        path = f.name
+    try:
+        r = subprocess.run([str(bin_), "--format", "json", path], cwd=TEXTLINT_DIR, capture_output=True, text=True, timeout=120)
+        msgs = json.loads(r.stdout or "[]")[0]["messages"] if r.stdout.strip() else []
+    except Exception as e:
+        log("textlintに失敗:", e)
+        return []
+    finally:
+        os.unlink(path)
+    return [((m["line"] + 1) // 2, m["message"].split("\n")[0]) for m in msgs]
+
+
+def lint_fix(slides):
+    """textlintの指摘があれば、その枚だけ直す。指摘が減ったときだけ採用。"""
+    iss = textlint_issues(slides)
+    if not iss:
+        log("日本語チェック: 指摘なし")
+        return slides
+    log("日本語チェック:", iss)
+    body = "\n".join(f"{i}. {x}" for i, x in enumerate(slides, 1))
+    notes = "\n".join(f"{n}枚目: {m}" for n, m in iss)
+    r = claude(LINTFIX.format(notes=notes, body=body), max_tokens=16000)
+    new = list(slides)
+    for fx in (r or {}).get("fixes", []):
+        try:
+            i = int(fx["no"]) - 1
+            t = fx["text"].strip()
+            if 0 <= i < len(new) and t and len(t) <= 50:
+                new[i] = t
+        except Exception:
+            pass
+    after = textlint_issues(new)
+    if len(after) < len(iss):
+        log(f"日本語チェック: 指摘 {len(iss)}→{len(after)} 件")
+        return new
     return slides
 
 
@@ -420,6 +482,7 @@ def _ask_once(kind, stage=None, extra=""):
     slides = [x.strip() for x in src["slides"] if x.strip()]
     slides[0] = sharpen_hook(slides)
     slides = reader_check(slides)
+    slides = lint_fix(slides)  # 12/4 無料の日本語チェック（textlint）
     try:
         score = max(int(x) for x in (final or {}).get("scores") or [0])
     except Exception:
@@ -655,7 +718,10 @@ def build_meisaku(st, key, today):
     style_name, style = MEISAKU_STYLES[n % len(MEISAKU_STYLES)]
     d = claude(MEISAKU.format(author=s0["author"], title=s0["title"], plot=s0["plot"], style_name=style_name, style=style) + insights_text(),
                max_tokens=32000, model="claude-opus-5-5")
-    slides = d["slides"]
+    slides = [x.strip() for x in d["slides"] if x.strip()]
+    # 12/4 名作にも読者テスト（ギャル語などの口調はわざと。筋がわかるかだけを見る）
+    slides = reader_check(slides, style=f"口調（{style_name}）はわざとなので崩さない。", n=f"{len(slides)}枚前後",
+                          note=f"【注意】この話は名作『{s0['title']}』を「{style_name}」口調でわざとふざけて書き直したもの。口調や言葉づかいは指摘しない。筋がわかるかだけを見る。\n\n")
     out = OUT / key
     out.mkdir(parents=True, exist_ok=True)
     no = n + 1

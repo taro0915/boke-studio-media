@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "preset-ja-technical-writing": {
+      "sentence-length": { "max": 45 },
+      "max-ten": { "max": 2 },
+      "max-kanji-continuous-len": { "max": 5 },
+      "no-mix-dearu-desumasu": false,
+      "ja-no-mixed-period": false,
+      "arabic-kanji-numbers": false,
+      "no-exclamation-question-mark": false,
+      "ja-no-weak-phrase": false,
+      "max-comma": false,
+      "ja-unnatural-alphabet": false
+    }
+  }
+}
