@@ -1,0 +1,34 @@
+name: insights
+# 毎週月曜 6:10（日本時間）に投稿の数字をまとめ、次の投稿づくりに使う学びを studio/insights.md に書く
+on:
+  schedule:
+    - cron: "10 21 * * 0"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pillow budoux
+      - name: 数字を取り直す（直近150本）
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          REPORT_PAGES: "3"
+        run: python studio/ig_report.py
+      - name: 学びを書く
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python studio/insights_weekly.py
+      - name: 保存
+        run: |
+          git config user.name "boke-bot"; git config user.email "boke-bot@users.noreply.github.com"
+          git add studio/insights.md studio/reports/ig_latest.json
+          git commit -m "weekly insights" || exit 0
+          git pull --rebase --autostash && git push

@@ -354,12 +354,21 @@ def reader_check(slides):
     return slides
 
 
+INSIGHTS = Path(__file__).parent / "insights.md"
+
+
+def insights_text():
+    return ("\n\n【このアカウントの数字から分かったこと（参考にする）】\n" + INSIGHTS.read_text(encoding="utf-8")) if INSIGHTS.exists() else ""
+
+
 def lessons():
     """作り方の手引き＋実際の数字から学ぶ（伸びた話と伸びなかった話の1枚目と全文の一部）。"""
     out = []
     craft = Path(__file__).parent / "story_craft.md"
     if craft.exists():
         out.append("【短編の書き方の手引き】\n" + craft.read_text(encoding="utf-8"))
+    if INSIGHTS.exists():
+        out.append("【このアカウントの数字から分かったこと（毎週更新）】\n" + INSIGHTS.read_text(encoding="utf-8"))
     try:
         rep = json.loads((Path(__file__).parent / "reports" / "ig_latest.json").read_text(encoding="utf-8"))
         rows = [r for r in rep["rows"] if r.get("story_kind") and r.get("story_kind") not in ("top5", "iyada", "meisaku") and r.get("views")]
@@ -563,7 +572,7 @@ def build_top5(st, typ, key, today):
                 recent.append(" / ".join(json.loads((OUT / k / "story.json").read_text(encoding="utf-8"))["slides"][:6]))  # 題名と各位（1日2本になったので中身まで見せて重複を防ぐ）
             except Exception:
                 pass
-    d = claude(TOP5.format(theme=TOP5_THEME[typ], recent="\n".join(recent[-14:]) or "（なし）"), max_tokens=32000, model="claude-opus-5-5")
+    d = claude(TOP5.format(theme=TOP5_THEME[typ], recent="\n".join(recent[-14:]) or "（なし）") + insights_text(), max_tokens=32000, model="claude-opus-5-5")
     items = sorted(d["items"], key=lambda x: -int(x["rank"]))[:5]
     out = OUT / key
     out.mkdir(parents=True, exist_ok=True)
@@ -638,7 +647,7 @@ def build_meisaku(st, key, today):
     cand = [x for x in src if x["title"] not in used] or src
     s0 = cand[0]
     style_name, style = MEISAKU_STYLES[n % len(MEISAKU_STYLES)]
-    d = claude(MEISAKU.format(author=s0["author"], title=s0["title"], plot=s0["plot"], style_name=style_name, style=style),
+    d = claude(MEISAKU.format(author=s0["author"], title=s0["title"], plot=s0["plot"], style_name=style_name, style=style) + insights_text(),
                max_tokens=32000, model="claude-opus-5-5")
     slides = d["slides"]
     out = OUT / key
