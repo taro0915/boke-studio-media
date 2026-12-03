@@ -358,7 +358,7 @@ def lessons():
         out.append("【短編の書き方の手引き】\n" + craft.read_text(encoding="utf-8"))
     try:
         rep = json.loads((Path(__file__).parent / "reports" / "ig_latest.json").read_text(encoding="utf-8"))
-        rows = [r for r in rep["rows"] if r.get("story_kind") and r.get("story_kind") not in ("top5", "iyada") and r.get("views")]
+        rows = [r for r in rep["rows"] if r.get("story_kind") and r.get("story_kind") not in ("top5", "iyada", "meisaku") and r.get("views")]
         rows.sort(key=lambda r: -r["views"])
         def first(r):
             return re.sub(r"^【[^】]*】", "", r.get("first_line", ""))[:60]
@@ -587,6 +587,79 @@ def build_top5(st, typ, key, today):
     return 0
 
 
+# ===== 名作を〇〇語で（12/3 本人の依頼）=====
+# AIに筋を作らせると辻褄が合わないと言われたため、著作権の切れた名作の筋を借り、話し方で笑わせる
+MEISAKU_FROM = "2026-12-04"
+MEISAKU_STYLES = [
+    ("ギャルが書いてみた", "ギャル語。「エモすぎん？」「ガチ」「塩すぎ」「〜なんだが？」などを使い、登場人物に軽くツッコむ。年齢や学生だとは書かない"),
+    ("関西のおかんが話してみた", "関西のおかんの話し言葉。「あんた聞いて」「ほんでな」「知らんけど」。途中でアメちゃんや値段の話に脱線しかける"),
+    ("体育会系の上司が語ってみた", "体育会系の上司。「いいか、よく聞け」「根性だ」「押忍」。なんでも根性論と飲み会の話にしたがる"),
+    ("武士が語ってみた", "時代劇の武士の言葉。「〜でござる」「かたじけない」「なんと！」。現代の物（スマホ、コンビニ）に毎回とまどう"),
+    ("ビジネスメール風に書いてみた", "ていねいすぎるビジネスメール。「お世話になっております」「念のため確認ですが」「取り急ぎご報告まで」。悲劇もすべて事務連絡にする"),
+    ("酔っ払いのおじさんが語ってみた", "居酒屋で酔ったおじさん。「いい話なんだよ、これが」「……で、どこまで話したっけ」。ときどき自分の昔話がまざる"),
+]
+MEISAKU = """著作権の切れた名作の筋を使って、Instagramの1枚1文カルーセルを作ってください。読者は日本の30〜60代。スマホで流し読みします。
+
+原作：{author}『{title}』
+原作の筋：{plot}
+
+書き方：この名作を「{style_name}」という形で書きます。話し方は {style}。
+
+ルール：
+- 原作の筋（出来事の順番と結末）は変えない。勝手に新しい仕掛けや人物を足さない。舞台を今の日本に置きかえるのはよい。
+- 笑いは「名作がこの話し方で語られるギャップ」と、話し手の短いツッコミで出す。登場人物や読者をばかにしない。
+- 1枚目（slides[0]）は「{author}の名作『{title}』を、{style_name}」のような題名。30字以内。
+- 2枚目から最後の前まで：10〜12枚。1枚40字以内。短く、テンポよく。説明しすぎない。
+- 一番の山場（結末）は、最後から2〜3枚目に置く。読者が「えっ」となる1文を、それだけで1枚にする。
+- 原作を知らない人にも、筋が一回で分かること。
+- 最後に、読者が答えやすい2択の問いを1つ（questionに入れる。例「あなたなら〜する？しない？」）。
+- 差別、下品な言葉、実在の人や会社の名前は使わない。
+
+JSONだけを返してください：{{"slides":["1枚目", "..."], "question":"問い", "tags":["#タグ", "..."]}}
+"""
+
+
+def meisaku_day(nxt_slot):
+    if nxt_slot is None or now().date().isoformat() < MEISAKU_FROM:
+        return False
+    return (nxt_slot.hour, nxt_slot.minute) == (11, 30) and now().weekday() not in PART_WEEKDAYS
+
+
+def build_meisaku(st, key, today):
+    src = json.loads((Path(__file__).parent / "meisaku_sources.json").read_text(encoding="utf-8"))
+    used = [v.get("src") for v in st["posted"].values() if v.get("kind") == "meisaku"]
+    n = len(used)
+    cand = [x for x in src if x["title"] not in used] or src
+    s0 = cand[0]
+    style_name, style = MEISAKU_STYLES[n % len(MEISAKU_STYLES)]
+    d = claude(MEISAKU.format(author=s0["author"], title=s0["title"], plot=s0["plot"], style_name=style_name, style=style),
+               max_tokens=32000, model="claude-opus-5-5")
+    slides = d["slides"]
+    out = OUT / key
+    out.mkdir(parents=True, exist_ok=True)
+    no = n + 1
+    series = f"名作を、1分で。No.{no}"
+    slide(slides[0], series, "sukatto").save(out / "1.jpg", quality=90)
+    for i, t in enumerate(slides[1:], 2):
+        slide(t, None, "sukatto").save(out / f"{i}.jpg", quality=90)
+    k = len(slides)
+    slide(d["question"] + "\nコメントで教えてください。", None, "sukatto").save(out / f"{k+1}.jpg", quality=90)
+    yr = "古典落語" if s0["author"] == "落語" else f"{s0['author']}『{s0['title']}』（{s0['year']}年）"
+    gen = "昔から語りつがれてきた落語" if s0["author"] == "落語" else "この名作"
+    slide(f"原案\n{yr if s0['author'] != '落語' else '古典落語『' + s0['title'] + '』'}\n\n{gen}を、\n{style_name}。", "名作を、1分で。", "sukatto").save(out / f"{k+2}.jpg", quality=90)
+    credit = f"古典落語『{s0['title']}』" if s0["author"] == "落語" else yr
+    caption = (f"【{series}】{slides[0]}\n\n{d['question']} コメントで教えてね👇\n\n"
+               + f"原案：{credit}。著作権の切れた名作の筋を、今の言葉で書き直しています。\n\n"
+               + "毎日11時半と22時半に1話ずつ更新しています。フォローしておくと見逃しません📖\n\n※AIで作成しています。\n\n"
+               + " ".join(dict.fromkeys((d.get("tags") or [])[:5] + ["#名作", "#1分で読める話"])))
+    (out / "caption.txt").write_text(caption, encoding="utf-8")
+    (out / "story.json").write_text(json.dumps({"kind": "meisaku", "src": s0["title"], "style": style_name, "slides": slides}, ensure_ascii=False, indent=1), encoding="utf-8")
+    st["pending"] = {"dir": key, "kind": "meisaku", "part": None, "no": no, "src": s0["title"]}
+    save_state(st)
+    log("作成(名作):", key, s0["title"], style_name)
+    return 0
+
+
 def build(force=False):
     st = load_state()
     if st.get("pending"):
@@ -607,6 +680,8 @@ def build(force=False):
     t5 = None if force else top5_type(nxt_slot)
     if t5:
         return build_top5(st, t5, slot, today)
+    if not force and meisaku_day(nxt_slot):
+        return build_meisaku(st, slot, today)
     global PART_NOTE
     PART_NOTE = ""
     part, zen_key = None, None
@@ -776,7 +851,7 @@ def publish(dry=False):
     mid = api("POST", f"{uid}/media_publish", tok, creation_id=parent)["id"]
     link = api("GET", mid, tok, fields="permalink").get("permalink", "")
     st["posted"][p["dir"]] = {"time": now().isoformat(timespec="seconds"), "kind": p["kind"], "media_id": mid, "permalink": link,
-                              "part": p.get("part"), "no": p.get("no")}
+                              "part": p.get("part"), "no": p.get("no"), "src": p.get("src")}
     st["pending"] = st.pop("pending_saved", None) if extra else None
     save_state(st)
     log("投稿完了:", link)
