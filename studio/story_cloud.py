@@ -35,6 +35,7 @@ PART_NOTE = ""  # 読者テストに渡す注意書き（前編は結末が出�
 # 12/2から1日4本：朝7:30＝TOP5(A)、お昼11:30＝話、夕方18:00＝TOP5(B)、夜22:30＝話（2026-12-01 本人の依頼）
 SLOTS4 = [(7, 30), (11, 30), (18, 0), (22, 30)]
 FOUR_FROM = "2026-12-02"
+STORY3_FROM = "2026-12-04"  # 朝7:30をTOP5から話に変える
 EXTRA_DAYS = set()  # 12/3から写真の投稿は毎日15時の枠に移したので、土曜18時もTOP5を出す
 
 
@@ -534,6 +535,11 @@ JSONだけを返す: {{"title": "...", "items": [{{"rank": 5, "head": "...", "bo
 
 def top5_type(nxt_slot):
     if now().date().isoformat() < TOP5_FROM or nxt_slot is None:
+        return None
+    if now().date().isoformat() >= STORY3_FROM:
+        # 12/4から朝7:30は話にする（12/3 分析：話の中央値2.3万回、TOP5は1.5万回）。TOP5は18:00だけ、AとBを1日おき
+        if (nxt_slot.hour, nxt_slot.minute) == (18, 0):
+            return "A" if now().toordinal() % 2 == 0 else "B"
         return None
     if now().date().isoformat() >= FOUR_FROM:
         return {(7, 30): "A", (18, 0): "B"}.get((nxt_slot.hour, nxt_slot.minute))
