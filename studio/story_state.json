@@ -200,15 +200,18 @@
    "part": null,
    "no": 26,
    "src": null
+  },
+  "2026-12-04_1130": {
+   "time": "2026-12-04T11:19:22+09:00",
+   "kind": "meisaku",
+   "media_id": "18138915709588822",
+   "permalink": "https://www.instagram.com/p/DggnYl2mth7/",
+   "part": null,
+   "no": 1,
+   "src": "首飾り"
   }
  },
- "pending": {
-  "dir": "2026-12-04_1130",
-  "kind": "meisaku",
-  "part": null,
-  "no": 1,
-  "src": "首飾り"
- },
+ "pending": null,
  "extra": [
   {
    "dir": "2026-12-12_1800_iyada",
