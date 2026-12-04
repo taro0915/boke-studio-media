@@ -202,7 +202,13 @@
    "src": null
   }
  },
- "pending": null,
+ "pending": {
+  "dir": "2026-12-04_1130",
+  "kind": "meisaku",
+  "part": null,
+  "no": 1,
+  "src": "首飾り"
+ },
  "extra": [
   {
    "dir": "2026-12-12_1800_iyada",
