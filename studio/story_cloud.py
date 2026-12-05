@@ -232,6 +232,40 @@ def slide(text, foot=None, kind=None):
     return im
 
 
+# 2026-12-05 一覧で全部同じ灰色に見えて埋もれる → 1枚目だけ黒地に大きな黄色の字。一覧のサムネ（中央3:4）に収まる位置に置く
+COVER_LABEL = {"sukatto": "スカッとする話", "shuraba": "修羅場の話", "donden": "どんでん返しの話", "unlucky": "ついてない話",
+               "naki": "泣ける話", "top5": "あるあるTOP5", "meisaku": "名作を、1分で。"}
+
+
+def cover(text, foot=None, kind=None):
+    im = Image.new("RGB", (W, H), (12, 12, 12))
+    d = ImageDraw.Draw(im)
+    for size in (96, 88, 80, 72, 64, 56):
+        f = font(size)
+        lines = sum((wrap_ja(d, t, f, W - 200) for t in text.split("\n") if t), [])
+        lh = int(size * 1.45)
+        if len(lines) <= 6 and len(lines) * lh <= 760 and max(d.textlength(x, font=f) for x in lines) <= W - 120:
+            break
+    lab = COVER_LABEL.get(kind)
+    if lab:
+        lf = font(40)
+        tw = d.textlength(lab, font=lf)
+        d.rounded_rectangle(((W - tw) / 2 - 28, 250, (W + tw) / 2 + 28, 322), radius=36, fill=(255, 210, 0))
+        d.text(((W - tw) / 2, 259), lab, font=lf, fill=(20, 20, 20))
+    y = 380 + max(0, (760 - len(lines) * lh) // 2) - 60
+    for ln in lines:
+        x = (W - d.textlength(ln, font=f)) / 2
+        d.text((x, y), ln, font=f, fill=(255, 214, 10), stroke_width=2, stroke_fill=(255, 214, 10))
+        y += lh
+    mark = font(30)
+    m = "1分で読める話｜毎日更新"
+    d.text(((W - d.textlength(m, font=mark)) / 2, H - 230), m, font=mark, fill=SUB)
+    if foot:
+        fs = font(28)
+        d.text(((W - d.textlength(foot, font=fs)) / 2, H - 170), foot, font=fs, fill=SUB)
+    return im
+
+
 CRITIC = """あなたはInstagramの編集長です。次の{n}本の下書き（1枚1文のカルーセル用の創作話）を厳しく採点してください。
 採点軸（各10点）: 文章が大人向けの小説として上質か（子どもっぽい・説明くさい文は減点）/ 1枚目で指が止まるか / 1枚目から結末が予想できないか（予想できたら0点） / 13枚以上あっても途中でダレないか / 最後の2〜3枚の感情の強さ（いいねを押したくなるか） / 読者が意見を言いたくなる要素があるか（コメント） / 「あの人に読ませたい」と友だちに送りたくなるか（シェア）。
 いちばん点の高い1本を選び、弱い文だけを書き直して完成版にしてください。条件は元と同じ（1枚1文・40字以内・13〜16枚・創作・禁止事項を守る・絵文字なし）。
@@ -657,7 +691,7 @@ def build_top5(st, typ, key, today):
     no = len(st["posted"]) + 1
     series = f"あるあるTOP5 No.{no}"
     slides = [d["title"]] + [f"第{it['rank']}位\n{it['head']}\n\n{it['body']}" for it in items]
-    slide(slides[0], series, "donden").save(out / "1.jpg", quality=90)
+    cover(slides[0], series, "top5").save(out / "1.jpg", quality=90)
     for i, it in enumerate(items, 2):
         rank_slide(it["rank"], it["head"], it["body"]).save(out / f"{i}.jpg", quality=90)
     slide(d["question"] + "\nコメントで教えてください。\n\n思い当たる人がいたら、\nそっと送ってあげてください。", None, "donden").save(out / f"{len(slides)+1}.jpg", quality=90)
@@ -735,7 +769,7 @@ def build_meisaku(st, key, today):
     out.mkdir(parents=True, exist_ok=True)
     no = n + 1
     series = f"名作を、1分で。No.{no}"
-    slide(slides[0], series, "sukatto").save(out / "1.jpg", quality=90)
+    cover(slides[0], series, "meisaku").save(out / "1.jpg", quality=90)
     for i, t in enumerate(slides[1:], 2):
         slide(t, None, "sukatto").save(out / f"{i}.jpg", quality=90)
     k = len(slides)
@@ -834,7 +868,7 @@ def build(force=False):
         no = st["posted"][zen_key].get("no", no - 1)
     series = f"{label} No.{no}" + (f"（No.{sequel_of}の続き）" if sequel_of else "") + (f"・{part}" if part else "")
     for i, s in enumerate(slides, 1):
-        slide(s, series if i == 1 else None, kind).save(out / f"{i}.jpg", quality=90)
+        (cover(s, series, kind) if i == 1 else slide(s, None, kind)).save(out / f"{i}.jpg", quality=90)
     # 最後に「感想を聞く」1枚（いいね・コメントは最後に押されるため）＋フォローする理由（次の話が届く）
     if part == "前編":
         question = "この続き、どうなると思いますか？"
