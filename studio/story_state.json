@@ -247,7 +247,13 @@
    "src": null
   }
  },
- "pending": null,
+ "pending": {
+  "dir": "2026-12-05_1130",
+  "kind": "meisaku",
+  "part": null,
+  "no": 2,
+  "src": "注文の多い料理店"
+ },
  "extra": [
   {
    "dir": "2026-12-01_1800_iyada",
