@@ -283,7 +283,12 @@
    "src": null
   }
  },
- "pending": null,
+ "pending": {
+  "dir": "2026-12-06_0730",
+  "kind": "naki",
+  "part": null,
+  "no": 36
+ },
  "extra": [
   {
    "dir": "2026-12-06_1500_iyada",
