@@ -317,14 +317,18 @@
    "part": null,
    "no": 39,
    "src": null
+  },
+  "2026-12-06_2230": {
+   "time": "2026-12-06T22:19:35+09:00",
+   "kind": "unlucky",
+   "media_id": "18089392874323894",
+   "permalink": "https://www.instagram.com/p/Dgm8huyGLv6/",
+   "part": "後編",
+   "no": 37,
+   "src": null
   }
  },
- "pending": {
-  "dir": "2026-12-06_2230",
-  "kind": "unlucky",
-  "part": "後編",
-  "no": 37
- },
+ "pending": null,
  "extra": [
   {
    "dir": "2026-12-07_1500_iyada",
