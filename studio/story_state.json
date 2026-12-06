@@ -292,7 +292,12 @@
    "src": null
   }
  },
- "pending": null,
+ "pending": {
+  "dir": "2026-12-06_1130",
+  "kind": "unlucky",
+  "part": "前編",
+  "no": 37
+ },
  "extra": [
   {
    "dir": "2026-12-06_1500_iyada",
