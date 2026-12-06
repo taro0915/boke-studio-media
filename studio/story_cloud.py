@@ -208,20 +208,55 @@ def wrap_ja(draw, text, f, maxw):
 TINT = {"sukatto": (38, 44, 54), "shuraba": (52, 36, 36), "donden": (40, 40, 48), "unlucky": (46, 44, 38), "naki": (43, 43, 43)}
 
 
+YEL, WHT, BLK = (255, 214, 10), (240, 238, 232), (12, 12, 12)
+HIL = re.compile(r"([0-9０-９][0-9０-９,，.]*[万億千百]?[円年歳人枚回件分時秒日%]*|[一二三四五六七八九十百千]+[万億]?[円年歳人枚回件分時秒日]+)")
+
+
+def draw_hl(d, x, y, line, f, inq):
+    """白い字で書き、数字と「」の中だけ黄色にする。inq＝前の行から「」の中が続いているか。"""
+    buf, col = "", None
+    def flush():
+        nonlocal x, buf
+        if buf:
+            c = col or WHT
+            d.text((x, y), buf, font=f, fill=c, stroke_width=1, stroke_fill=c)
+            x += d.textlength(buf, font=f)
+            buf = ""
+    segs = []
+    for part in HIL.split(line):
+        if part:
+            segs.append((part, bool(HIL.fullmatch(part))))
+    for part, isnum in segs:
+        for ch in part:
+            if ch in "「『":
+                inq = True
+            c = YEL if (inq or isnum) else WHT
+            if c != col:
+                flush(); col = c
+            buf += ch
+            if ch in "」』":
+                inq = False
+    flush()
+    return inq
+
+
 def slide(text, foot=None, kind=None):
-    im = Image.new("RGB", (W, H), TINT.get(kind, BG))
+    """2026-12-06 全ページを表紙と同じ黒地・太い大きな字に揃える。字は白、数字とセリフだけ黄色。"""
+    im = Image.new("RGB", (W, H), BLK)
     d = ImageDraw.Draw(im)
     # 長い文（最後の問いかけなど）が上にはみ出して1行目が切れた（12/1 コメントで指摘）→ 入るまで字を小さくする
-    for size in (62, 56, 50, 46, 42):
+    for size in (80, 72, 64, 58, 52, 46, 42):
         f = font(size)
-        lines = sum((wrap_ja(d, t, f, W - 260) for t in text.split("\n") if t), [])
-        lh = int(size * 1.8)
-        if len(lines) * lh <= 860:
+        lines = sum((wrap_ja(d, t, f, W - 200) if t else [""] for t in text.split("\n")), [])
+        lines = [l for i, l in enumerate(lines) if l or (0 < i < len(lines) - 1)]
+        lh = int(size * 1.55)
+        if len(lines) * lh <= 820 and max(d.textlength(x, font=f) for x in lines if x) <= W - 120:
             break
-    y = 330 - (len(lines) - 3) * lh // 2 if len(lines) > 3 else 330
-    y = max(140, y)
+    y = max(140, 380 + max(0, (760 - len(lines) * lh) // 2) - 60)
+    inq = False
     for ln in lines:
-        d.text(((W - d.textlength(ln, font=f)) / 2, y), ln, font=f, fill=FG)
+        if ln:
+            inq = draw_hl(d, (W - d.textlength(ln, font=f)) / 2, y, ln, f, inq)
         y += lh
     mark = font(30)
     m = "1分で読める話｜毎日更新"
@@ -230,7 +265,6 @@ def slide(text, foot=None, kind=None):
         fs = font(28)
         d.text(((W - d.textlength(foot, font=fs)) / 2, H - 170), foot, font=fs, fill=SUB)
     return im
-
 
 # 2026-12-05 一覧で全部同じ灰色に見えて埋もれる → 1枚目だけ黒地に大きな黄色の字。一覧のサムネ（中央3:4）に収まる位置に置く
 COVER_LABEL = {"sukatto": "スカッとする話", "shuraba": "修羅場の話", "donden": "どんでん返しの話", "unlucky": "ついてない話",
@@ -656,7 +690,7 @@ def top5_type(nxt_slot):
 
 def rank_slide(rank, head, body):
     """TOP5の1位ずつ：順位（小・金）、見出し（大）、説明（小・灰）。"""
-    im = Image.new("RGB", (W, H), TINT["donden"])
+    im = Image.new("RGB", (W, H), BLK)  # 2026-12-06 表紙と同じ黒地に
     d = ImageDraw.Draw(im)
     f1, f2, f3 = font(56), font(76), font(46)
     head_l = wrap_ja(d, head, f2, W - 220)
@@ -664,7 +698,7 @@ def rank_slide(rank, head, body):
     total = 90 + 40 + len(head_l) * 110 + 60 + len(body_l) * 72
     y = (H - total) // 2 - 40
     t = f"第{rank}位"
-    d.text(((W - d.textlength(t, font=f1)) / 2, y), t, font=f1, fill=(200, 170, 110)); y += 90 + 40
+    d.text(((W - d.textlength(t, font=f1)) / 2, y), t, font=f1, fill=YEL); y += 90 + 40
     for ln in head_l:
         d.text(((W - d.textlength(ln, font=f2)) / 2, y), ln, font=f2, fill=(240, 236, 226)); y += 110
     y += 60
