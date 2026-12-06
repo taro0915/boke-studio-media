@@ -290,14 +290,18 @@
    "part": null,
    "no": 36,
    "src": null
+  },
+  "2026-12-06_1130": {
+   "time": "2026-12-06T11:19:38+09:00",
+   "kind": "unlucky",
+   "media_id": "18110483336205152",
+   "permalink": "https://www.instagram.com/p/DglxAneGmsG/",
+   "part": "前編",
+   "no": 37,
+   "src": null
   }
  },
- "pending": {
-  "dir": "2026-12-06_1130",
-  "kind": "unlucky",
-  "part": "前編",
-  "no": 37
- },
+ "pending": null,
  "extra": [
   {
    "dir": "2026-12-06_1500_iyada",
