@@ -337,7 +337,13 @@
    "src": null
   }
  },
- "pending": null,
+ "pending": {
+  "dir": "2026-12-07_1130",
+  "kind": "meisaku",
+  "part": null,
+  "no": 3,
+  "src": "饅頭こわい"
+ },
  "extra": [
   {
    "dir": "2026-12-07_1500_iyada",
