@@ -373,7 +373,12 @@
    "src": null
   }
  },
- "pending": null,
+ "pending": {
+  "dir": "2026-12-08_0730",
+  "kind": "unlucky",
+  "part": null,
+  "no": 46
+ },
  "extra": [
   {
    "dir": "2026-12-08_1500_iyada",
