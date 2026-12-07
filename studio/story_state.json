@@ -335,15 +335,18 @@
    "part": null,
    "no": 41,
    "src": null
+  },
+  "2026-12-07_1130": {
+   "time": "2026-12-07T11:19:26+09:00",
+   "kind": "meisaku",
+   "media_id": "18070378553619144",
+   "permalink": "https://www.instagram.com/p/DgoVyQmDAzP/",
+   "part": null,
+   "no": 3,
+   "src": "饅頭こわい"
   }
  },
- "pending": {
-  "dir": "2026-12-07_1130",
-  "kind": "meisaku",
-  "part": null,
-  "no": 3,
-  "src": "饅頭こわい"
- },
+ "pending": null,
  "extra": [
   {
    "dir": "2026-12-07_1500_iyada",
