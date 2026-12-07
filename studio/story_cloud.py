@@ -662,6 +662,27 @@ TOP5_THEME = {
     "A": "異性が一瞬で冷める『行動』TOP5（例：店員への態度、割り勘のしかた、スマホの扱い）。今回は男性の行動か女性の行動のどちらか一方に絞る",
     "B": "性格が悪い人がよく言う『口ぐせ』TOP5（例：職場・ママ友・親戚の集まりなどで聞くセリフ）",
 }
+# 2026-12-08 TOP5のテーマを順番に回す（毎日18時のTOP5で、同じテーマは10日に1回まで）
+TOP5_ROTATION = [
+    "異性が一瞬で冷める『行動』TOP5（男性の行動に絞る）",
+    "性格が悪い人がよく言う『口ぐせ』TOP5（例：職場・ママ友・親戚の集まりなどで聞くセリフ）",
+    "『仕事ができない人』が会議や職場でやりがちな行動TOP5",
+    "お金が貯まらない人に共通する、毎日の小さな習慣TOP5",
+    "店員さんが内心うんざりしている客の行動TOP5",
+    "『感じのいい人』が無意識にやっていることTOP5",
+    "義実家で言われて、笑顔の裏でイラッとする一言TOP5",
+    "異性が一瞬で冷める『行動』TOP5（女性の行動に絞る）",
+    "LINEで『この人とは合わない』と思われる送り方TOP5",
+    "50代になって『もっと早くやめればよかった』と思うことTOP5",
+]
+
+
+def top5_theme(typ):
+    if typ == "R":
+        return TOP5_ROTATION[now().toordinal() % len(TOP5_ROTATION)]
+    return TOP5_THEME[typ]
+
+
 TOP5 = """Instagramで保存・シェアされる「あるあるTOP5」のカルーセルを作ってください。読者は日本の30〜60代。
 テーマ: {theme}
 条件:
@@ -681,7 +702,8 @@ def top5_type(nxt_slot):
     if now().date().isoformat() >= STORY3_FROM:
         # 12/4から朝7:30は話にする（12/3 分析：話の中央値2.3万回、TOP5は1.5万回）。TOP5は18:00だけ、AとBを1日おき
         if (nxt_slot.hour, nxt_slot.minute) == (18, 0):
-            return "A" if now().toordinal() % 2 == 0 else "B"
+            # 2026-12-08 修正：A/Bの2テーマ交互だと同じ題（性格が悪い人の口ぐせ）が2日おきに出て、No.44は閲覧が激減した。テーマを順番に回す
+            return "R"
         return None
     if now().date().isoformat() >= FOUR_FROM:
         return {(7, 30): "A", (18, 0): "B"}.get((nxt_slot.hour, nxt_slot.minute))
@@ -720,7 +742,7 @@ def build_top5(st, typ, key, today):
                 recent.append(" / ".join(json.loads((OUT / k / "story.json").read_text(encoding="utf-8"))["slides"][:6]))  # 題名と各位（1日2本になったので中身まで見せて重複を防ぐ）
             except Exception:
                 pass
-    d = claude(TOP5.format(theme=TOP5_THEME[typ], recent="\n".join(recent[-14:]) or "（なし）") + insights_text(), max_tokens=32000, model="claude-opus-5-5")
+    d = claude(TOP5.format(theme=top5_theme(typ), recent="\n".join(recent[-14:]) or "（なし）") + insights_text(), max_tokens=32000, model="claude-opus-5-5")
     items = sorted(d["items"], key=lambda x: -int(x["rank"]))[:5]
     out = OUT / key
     out.mkdir(parents=True, exist_ok=True)
