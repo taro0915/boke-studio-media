@@ -418,7 +418,12 @@
    "src": null
   }
  },
- "pending": null,
+ "pending": {
+  "dir": "2026-12-09_0730",
+  "kind": "sukatto",
+  "part": null,
+  "no": 51
+ },
  "extra": [
   {
    "dir": "2026-12-09_1500_iyada",
