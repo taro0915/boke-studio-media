@@ -380,15 +380,18 @@
    "part": null,
    "no": 46,
    "src": null
+  },
+  "2026-12-08_1130": {
+   "time": "2026-12-08T11:19:31+09:00",
+   "kind": "meisaku",
+   "media_id": "17994269538087340",
+   "permalink": "https://www.instagram.com/p/Dgq6lewHKUd/",
+   "part": null,
+   "no": 4,
+   "src": "芝浜"
   }
  },
- "pending": {
-  "dir": "2026-12-08_1130",
-  "kind": "meisaku",
-  "part": null,
-  "no": 4,
-  "src": "芝浜"
- },
+ "pending": null,
  "extra": [
   {
    "dir": "2026-12-08_1500_iyada",
