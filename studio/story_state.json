@@ -382,7 +382,13 @@
    "src": null
   }
  },
- "pending": null,
+ "pending": {
+  "dir": "2026-12-08_1130",
+  "kind": "meisaku",
+  "part": null,
+  "no": 4,
+  "src": "芝浜"
+ },
  "extra": [
   {
    "dir": "2026-12-08_1500_iyada",
