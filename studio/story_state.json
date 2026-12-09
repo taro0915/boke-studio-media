@@ -463,7 +463,12 @@
    "src": null
   }
  },
- "pending": null,
+ "pending": {
+  "dir": "2026-12-10_0730",
+  "kind": "donden",
+  "part": null,
+  "no": 56
+ },
  "extra": [
   {
    "dir": "2026-12-10_1500_iyada",
