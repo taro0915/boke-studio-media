@@ -294,13 +294,12 @@ def cover(text, foot=None, kind=None):
     y = 380 + max(0, (760 - len(lines) * lh) // 2) - 60
     for ln in lines:
         x = (W - d.textlength(ln, font=f)) / 2
-        # 2026-12-09 表紙の金額だけ赤い帯に白抜き（お金の話が伸びるので一覧で金額が目に入るように）
+        # 2026-12-09 表紙は黄色の字なので、金額だけ白（中のページは白い字なので、金額は黄色）
         for part in MONEY.split(ln):
             if not part:
                 continue
             tw = d.textlength(part, font=f)
             if MONEY.fullmatch(part):
-                d.rectangle((x - 6, y + int(size * 0.08), x + tw + 6, y + int(size * 1.22)), fill=(220, 30, 40))
                 d.text((x, y), part, font=f, fill=(255, 255, 255), stroke_width=2, stroke_fill=(255, 255, 255))
             else:
                 d.text((x, y), part, font=f, fill=(255, 214, 10), stroke_width=2, stroke_fill=(255, 214, 10))
