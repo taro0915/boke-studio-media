@@ -461,14 +461,18 @@
    "part": "後編",
    "no": 52,
    "src": null
+  },
+  "2026-12-10_0730": {
+   "time": "2026-12-10T07:19:29+09:00",
+   "kind": "donden",
+   "media_id": "18001738614102256",
+   "permalink": "https://www.instagram.com/p/DgvotXmDMcy/",
+   "part": null,
+   "no": 56,
+   "src": null
   }
  },
- "pending": {
-  "dir": "2026-12-10_0730",
-  "kind": "donden",
-  "part": null,
-  "no": 56
- },
+ "pending": null,
  "extra": [
   {
    "dir": "2026-12-10_1500_iyada",
