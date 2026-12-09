@@ -454,7 +454,12 @@
    "src": null
   }
  },
- "pending": null,
+ "pending": {
+  "dir": "2026-12-09_2230",
+  "kind": "naki",
+  "part": "後編",
+  "no": 52
+ },
  "extra": [
   {
    "dir": "2026-12-10_1500_iyada",
