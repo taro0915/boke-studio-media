@@ -273,6 +273,9 @@ COVER_LABEL = {"sukatto": "スカッとする話", "shuraba": "修羅場の話",
                "naki": "泣ける話", "top5": "あるあるTOP5", "meisaku": "名作を、1分で。"}
 
 
+MONEY = re.compile(r"([0-9０-９][0-9０-９,，]*(?:万|億|千)?円|[一二三四五六七八九十百千]+(?:万|億)?円|[0-9０-９][0-9０-９,，]*万|[一二三四五六七八九十百千]+万)")
+
+
 def cover(text, foot=None, kind=None):
     im = Image.new("RGB", (W, H), (12, 12, 12))
     d = ImageDraw.Draw(im)
@@ -291,7 +294,17 @@ def cover(text, foot=None, kind=None):
     y = 380 + max(0, (760 - len(lines) * lh) // 2) - 60
     for ln in lines:
         x = (W - d.textlength(ln, font=f)) / 2
-        d.text((x, y), ln, font=f, fill=(255, 214, 10), stroke_width=2, stroke_fill=(255, 214, 10))
+        # 2026-12-09 表紙の金額だけ赤い帯に白抜き（お金の話が伸びるので一覧で金額が目に入るように）
+        for part in MONEY.split(ln):
+            if not part:
+                continue
+            tw = d.textlength(part, font=f)
+            if MONEY.fullmatch(part):
+                d.rectangle((x - 6, y + int(size * 0.08), x + tw + 6, y + int(size * 1.22)), fill=(220, 30, 40))
+                d.text((x, y), part, font=f, fill=(255, 255, 255), stroke_width=2, stroke_fill=(255, 255, 255))
+            else:
+                d.text((x, y), part, font=f, fill=(255, 214, 10), stroke_width=2, stroke_fill=(255, 214, 10))
+            x += tw
         y += lh
     mark = font(30)
     m = "1分で読める話｜毎日更新"
