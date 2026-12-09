@@ -450,6 +450,38 @@ def reader_check(slides, style="大人向けの小説の文体を崩さない。
     return slides
 
 
+LOGIC = """あなたは話の辻褄を確かめる、意地の悪い編集者です。書いていないことは補わずに読みます。
+【話】
+{body}
+次の4つに、話に書いてあることだけで答えてください。
+①主な登場人物それぞれが、何をしたか、なぜそうしたか（理由が書いていなければ「書いていない」）
+②決め手になった物・証拠（通帳・控え・手帳など）は、何を証明したか。なぜそれで相手が言い逃れできなくなったか
+③話の中で矛盾している所（例：記録には私の名前しかないのに、私が未入金と言われる理由が書いていない）
+④誰のことか一度で決まらない呼び方
+③④が1つもなく、①②に「書いていない」がなければ ok=true。
+JSONだけを返す: {{"answers": "...", "problems": [{{"no": 枚の番号, "reason": "..."}}], "ok": true/false}}"""
+
+
+def logic_check(slides, style="大人向けの小説の文体を崩さない。", n="13〜17枚"):
+    """2026-12-09 「意味がわからない」が2回目。読者テストは好意的に補ってしまう → Opusに辻褄だけを問い詰めさせ、穴があれば直す（最大2回）"""
+    for _ in range(2):
+        body = "\n".join(f"{i}. {x}" for i, x in enumerate(slides, 1))
+        r = claude(LOGIC.format(body=body), max_tokens=12000, model="claude-opus-5-5")
+        if not r:
+            return slides
+        log("辻褄チェック:", r.get("ok"), r.get("problems"))
+        if r.get("ok") and not r.get("problems"):
+            return slides
+        notes = {"unclear": r.get("problems", []), "answers": r.get("answers", "")}
+        f = claude(FIX.format(notes=json.dumps(notes, ensure_ascii=False), body=body, style=style, n=n) +
+                   "\n矛盾は、理由や事実を1枚足すか書き換えて、話の中で説明がつくようにする。", max_tokens=24000, model="claude-opus-5-5")
+        new = [x.strip() for x in (f or {}).get("slides", []) if x.strip()]
+        if not new or not (ok(new) or n != "13〜17枚" and all(len(x) <= 60 for x in new)):
+            return slides
+        slides = new
+    return slides
+
+
 TEXTLINT_DIR = Path(__file__).parent / "textlint"
 
 LINTFIX = """次の話（1枚1文のカルーセル）を日本語チェックにかけたら、下の指摘が出ました。指摘された枚だけを、意味と話の流れを変えずに読みやすく直してください。
@@ -577,6 +609,7 @@ def _ask_once(kind, stage=None, extra=""):
         src = drafts[0]
     slides = [x.strip() for x in src["slides"] if x.strip()]
     slides[0] = sharpen_hook(slides)
+    slides = logic_check(slides)  # 12/9 辻褄を先に固める
     slides = reader_check(slides)
     slides = lint_fix(slides)  # 12/4 無料の日本語チェック（textlint）
     try:
