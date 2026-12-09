@@ -425,14 +425,18 @@
    "part": null,
    "no": 51,
    "src": null
+  },
+  "2026-12-09_1130": {
+   "time": "2026-12-09T11:19:47+09:00",
+   "kind": "naki",
+   "media_id": "17916842292586098",
+   "permalink": "https://www.instagram.com/p/DgtfaUADT9l/",
+   "part": "前編",
+   "no": 52,
+   "src": null
   }
  },
- "pending": {
-  "dir": "2026-12-09_1130",
-  "kind": "naki",
-  "part": "前編",
-  "no": 52
- },
+ "pending": null,
  "extra": [
   {
    "dir": "2026-12-09_1500_iyada",
