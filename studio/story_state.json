@@ -472,7 +472,13 @@
    "src": null
   }
  },
- "pending": null,
+ "pending": {
+  "dir": "2026-12-10_1130",
+  "kind": "meisaku",
+  "part": null,
+  "no": 5,
+  "src": "賢者の贈り物"
+ },
  "extra": [
   {
    "dir": "2026-12-10_1500_iyada",
