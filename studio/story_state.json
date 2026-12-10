@@ -470,15 +470,18 @@
    "part": null,
    "no": 56,
    "src": null
+  },
+  "2026-12-10_1130": {
+   "time": "2026-12-10T11:19:45+09:00",
+   "kind": "meisaku",
+   "media_id": "17884970421548347",
+   "permalink": "https://www.instagram.com/p/DgwEM7CDJRI/",
+   "part": null,
+   "no": 5,
+   "src": "賢者の贈り物"
   }
  },
- "pending": {
-  "dir": "2026-12-10_1130",
-  "kind": "meisaku",
-  "part": null,
-  "no": 5,
-  "src": "賢者の贈り物"
- },
+ "pending": null,
  "extra": [
   {
    "dir": "2026-12-10_1500_iyada",
