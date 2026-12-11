@@ -243,6 +243,31 @@ def draw_hl(d, x, y, line, f, inq):
 
 
 def slide(text, foot=None, kind=None):
+    im = Image.new("RGB", (W, H), TINT.get(kind, BG))
+    d = ImageDraw.Draw(im)
+    # 長い文（最後の問いかけなど）が上にはみ出して1行目が切れた（12/1 コメントで指摘）→ 入るまで字を小さくする
+    for size in (62, 56, 50, 46, 42):
+        f = font(size)
+        lines = sum((wrap_ja(d, t, f, W - 260) for t in text.split("\n") if t), [])
+        lh = int(size * 1.8)
+        if len(lines) * lh <= 860:
+            break
+    y = 330 - (len(lines) - 3) * lh // 2 if len(lines) > 3 else 330
+    y = max(140, y)
+    for ln in lines:
+        d.text(((W - d.textlength(ln, font=f)) / 2, y), ln, font=f, fill=FG)
+        y += lh
+    mark = font(30)
+    m = "1分で読める話｜毎日更新"
+    d.text(((W - d.textlength(m, font=mark)) / 2, H - 230), m, font=mark, fill=SUB)
+    if foot:
+        fs = font(28)
+        d.text(((W - d.textlength(foot, font=fs)) / 2, H - 170), foot, font=fs, fill=SUB)
+    return im
+
+
+# 2026-12-06〜12-10 の黒地・大きい字（slide_black）は、閲覧が14.2万→2.5万に落ちた時期と重なるので 12/11 に元の灰色の本文に戻す
+def slide_black(text, foot=None, kind=None):
     """2026-12-06 全ページを表紙と同じ黒地・太い大きな字に揃える。字は白、数字とセリフだけ黄色。"""
     im = Image.new("RGB", (W, H), BLK)
     d = ImageDraw.Draw(im)
