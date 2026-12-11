@@ -517,7 +517,13 @@
    "src": null
   }
  },
- "pending": null,
+ "pending": {
+  "dir": "2026-12-11_1130",
+  "kind": "meisaku",
+  "part": null,
+  "no": 6,
+  "src": "目黒のさんま"
+ },
  "extra": [
   {
    "dir": "2026-12-11_1500_iyada",
