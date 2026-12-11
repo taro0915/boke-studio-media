@@ -935,6 +935,8 @@ def build(force=False):
     slot = f"{today}_{nxt_slot.strftime('%H%M')}" if nxt_slot else f"{today}_{now().hour:02d}"
     if not force and (nxt_slot is None or slot in st["posted"]):
         log("投稿枠ではないので作りません"); return 0
+    if not force and slot in st.get("skip_slots", []):  # 2026-12-11 実話の手作り投稿（extra）に枠を譲る
+        log("この枠は手作り投稿に譲るので作りません:", slot); return 0
     # 作ると決まったときだけ、最新の数字を取り直す（学習用。読むだけ）
     if os.environ.get("IG_ACCESS_TOKEN"):
         import subprocess
