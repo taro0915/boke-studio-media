@@ -26,7 +26,7 @@ SLOTS2 = [(11, 30), (22, 30)]
 SLOTS3 = [(7, 30), (11, 30), (22, 30)]
 THREE_FROM = "2026-12-02"
 # 前後編：水曜と日曜は、お昼に「前編」、夜に「後編」（フォローの理由を作る。2026-11-27 本人OK）
-PART_FROM = "2026-12-02"
+PART_FROM = "2099-01-01"  # 12/13 前後編はいったん止める（1日2本の間）
 PART_WEEKDAYS = {2, 6}  # 月=0 … 水=2, 日=6
 LESSONS = ""
 PART_NOTE = ""  # 読者テストに渡す注意書き（前編は結末が出ないのが正しい）  # この日から朝7時台（通勤電車）を足して1日3本
@@ -35,6 +35,7 @@ PART_NOTE = ""  # 読者テストに渡す注意書き（前編は結末が出�
 # 12/2から1日4本：朝7:30＝TOP5(A)、お昼11:30＝話、夕方18:00＝TOP5(B)、夜22:30＝話（2026-12-01 本人の依頼）
 SLOTS4 = [(7, 30), (11, 30), (18, 0), (22, 30)]
 FOUR_FROM = "2026-12-02"
+TWO_FROM = "2026-12-13"
 STORY3_FROM = "2026-12-04"  # 朝7:30をTOP5から話に変える
 EXTRA_DAYS = set()  # 12/3から写真の投稿は毎日15時の枠に移したので、土曜18時もTOP5を出す
 
@@ -42,7 +43,9 @@ EXTRA_DAYS = set()  # 12/3から写真の投稿は毎日15時の枠に移した�
 def slots():
     base = now().replace(second=0, microsecond=0)
     d = now().date().isoformat()
-    if d >= FOUR_FROM:
+    if d >= TWO_FROM:  # 2026-12-13 5本→2本（本数を増やしても合計は増えず、反応が薄まって全体が沈んだため）
+        lst = [(7, 30), (22, 30)]
+    elif d >= FOUR_FROM:
         lst = [x for x in SLOTS4 if not (x == (18, 0) and now().weekday() in EXTRA_DAYS)]
     else:
         lst = SLOTS3 if d >= THREE_FROM else SLOTS2
@@ -83,7 +86,7 @@ TWISTS = [
 # スカッと系が一番伸びたので4分の3をスカッとにする（2026-11-25）。飽きないよう舞台は毎回変える
 # 2026-11-30 データで見直し：スカッとは直近5本が平均約1.5万回に落ち、どんでん返し（15.8万）・泣ける（3万前後）が上。スカッとを減らす
 # 2026-12-07 2週間レビュー：泣ける話は4本で中央値3.3万回・フォローも一番（母の手帳4.0万/F3、祖父の回覧板2.7万/F5）。スカッとは最近1〜2万回に落ちた → 泣ける話とどんでん返しを増やす
-ROTATION = ["naki", "donden", "sukatto", "naki", "donden", "unlucky", "naki", "donden"]
+ROTATION = ["naki", "donden", "naki", "donden", "sukatto", "naki"]  # 12/13 家族の秘密とお金（夫のスマホ18.6万・母の手帳4.2万）に寄せる
 
 PROMPT = """あなたはInstagramで何十万回も読まれる「1枚1文の実話風ショートストーリー」の作家です。読者は日本の30〜60代。
 今日のジャンル: {kind}
@@ -618,7 +621,7 @@ def _ask_once(kind, stage=None, extra=""):
     picks = [] if ("続編" in extra or "後編" in extra) else pick_loglines(base, extra)
     for i in range(3):
         idea = f"。\nこの企画で書く：「{picks[i]}」" if i < len(picks) else ""
-        d = claude(LESSONS + "\n\n" + PROMPT.format(kind=base + extra + idea))
+        d = claude(LESSONS + "\n\n" + PROMPT.format(kind=base + extra + idea), max_tokens=24000, model="claude-opus-5-5")  # 12/11 本文もOpusに
         if d and ok([x.strip() for x in d.get("slides", []) if x.strip()]):
             drafts.append(d)
     if not drafts:
@@ -656,18 +659,40 @@ HOOK = """あなたはInstagramの見出し職人です。次の話（1枚1文�
 - 本文の文体は大人向けでよいが、1枚目だけは平易で強く。絵文字なし
 - 今の1枚目より弱いなら、今の1枚目をそのまま選ぶ
 - 基準の文の言い回しや形（「〜が読み上げたのは、〜だった」）はまねしない
-候補を5つ書き、いちばん強い1つを選ぶ。
+候補を12個書く。形を散らす（食い違い型、数字型、セリフ型、立場逆転型など）。
 【今の1枚目】{cur}
 【話の全体】
 {body}
-JSONだけを返す: {{"candidates": [5個], "best": "選んだ1文"}}"""
+JSONだけを返す: {{"candidates": [12個]}}"""
+
+
+HOOK_JUDGE = """あなたはInstagramの一覧を親指で流している50代です。1枚目の文だけを見て、指が止まるかを判断します。
+このアカウントの実際の数字（1枚目→閲覧数）：
+- 眠る夫の指でスマホを開けたら、私の二十年前の嘘が出てきた。→ 18.6万
+- 部長が全社員の前で読み上げたのは、私が書いた部長自身の退職願だった。→ 7.2万
+- 留学を「金はない」と断った母の手帳に「渡航費あと8万」。→ 4.2万
+- 三万円払った息子の名前を、親友のママ友が名簿から消した。→ 4.2万
+- 娘のお年玉十万円を使い込んだと私が責めた義母を、かばったのは娘だった。→ 0.5万
+- 兄嫁が出した百万円の借用書は、父が死んだ翌日の日付だった。→ 0.4万
+- 三年間ついた嘘は、毎朝頼む大嫌いなカレーパンだった。→ 0.4万
+伸びた1枚目は、読んだ瞬間に「え、なんで？」と頭の中に1つの場面が浮かぶ。伸びなかった1枚目は、人と物が多くて場面が浮かぶ前に流れる。
+次の候補を、指が止まる順に並べ、上位1つの閲覧数を予想して。今の1枚目より弱ければ今の1枚目を選ぶ。
+【今の1枚目】{cur}
+【候補】
+{cands}
+JSONだけを返す: {{"ranking": ["..."], "best": "選んだ1文", "why": "..."}}"""
 
 
 def sharpen_hook(slides):
     """1枚目（つかみ）だけ専用に5案出して一番強いものに差し替える。失敗したら元のまま。"""
     try:
         r = claude(HOOK.format(hit=HIT_SAMPLE, cur=slides[0], body="\n".join(slides)), max_tokens=16000, model="claude-opus-5-5")
-        b = (r or {}).get("best", "").strip()
+        cands = [c.strip() for c in (r or {}).get("candidates", []) if c and len(c.strip()) <= 40]
+        if not cands:
+            return slides[0]
+        j = claude(HOOK_JUDGE.format(cur=slides[0], cands="\n".join(f"- {c}" for c in cands)), max_tokens=12000, model="claude-opus-5-5")
+        log("1枚目の審査:", (j or {}).get("why", "")[:120])
+        b = (j or {}).get("best", "").strip()
         if b and len(b) <= 50:
             log("つかみ:", slides[0], "→", b)
             return b
