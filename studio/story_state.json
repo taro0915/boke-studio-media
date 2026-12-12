@@ -578,14 +578,18 @@
    "part": null,
    "no": null,
    "src": null
+  },
+  "2026-12-12_1800": {
+   "time": "2026-12-12T17:48:36+09:00",
+   "kind": "top5",
+   "media_id": "17970929853215116",
+   "permalink": "https://www.instagram.com/p/Dg16SzDjLCr/",
+   "part": null,
+   "no": 69,
+   "src": null
   }
  },
- "pending": {
-  "dir": "2026-12-12_1800",
-  "kind": "top5",
-  "part": null,
-  "no": 69
- },
+ "pending": null,
  "extra": [],
  "skip_slots": [
   "2026-12-12_0730",
