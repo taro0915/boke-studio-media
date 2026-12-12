@@ -580,7 +580,12 @@
    "src": null
   }
  },
- "pending": null,
+ "pending": {
+  "dir": "2026-12-12_1800",
+  "kind": "top5",
+  "part": null,
+  "no": 69
+ },
  "extra": [],
  "skip_slots": [
   "2026-12-12_0730",
