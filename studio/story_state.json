@@ -614,14 +614,18 @@
    "part": null,
    "no": 72,
    "src": null
+  },
+  "2026-12-14_0730": {
+   "time": "2026-12-14T07:19:16+09:00",
+   "kind": "naki",
+   "media_id": "18098229383700449",
+   "permalink": "https://www.instagram.com/p/Dg573E2DIL4/",
+   "part": null,
+   "no": 73,
+   "src": null
   }
  },
- "pending": {
-  "dir": "2026-12-14_0730",
-  "kind": "naki",
-  "part": null,
-  "no": 73
- },
+ "pending": null,
  "extra": [],
  "skip_slots": [
   "2026-12-12_0730",
