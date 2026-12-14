@@ -352,6 +352,18 @@ CRITIC = """あなたはInstagramの編集長です。次の{n}本の下書き�
 JSONだけを返す: {{"scores": [各下書きの合計点], "slides": [...], "question": "...", "tags": [5個]}}"""
 
 
+USAGE = {}  # モデルごとのトークン数（費用の確認用、12/14）
+
+
+def _log_usage():
+    if USAGE:
+        log("使った量:", json.dumps(USAGE, ensure_ascii=False))
+
+
+import atexit  # noqa: E402
+atexit.register(_log_usage)
+
+
 def claude(prompt, max_tokens=16000, model="claude-sonnet-5-5"):
     max_tokens = max(max_tokens, 32000)  # 考える分で上限に達して本文が空になるのを防ぐ（11/27 再試行が多発）
     body = {"model": model, "max_tokens": max_tokens, "messages": [{"role": "user", "content": prompt}]}
@@ -359,6 +371,8 @@ def claude(prompt, max_tokens=16000, model="claude-sonnet-5-5"):
         r = requests.post("https://api.anthropic.com/v1/messages", timeout=300, json=body,
                           headers={"x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01"})
         if r.status_code == 200:
+            u, m = r.json().get("usage", {}), USAGE.setdefault(model, {"calls": 0, "in": 0, "out": 0})
+            m["calls"] += 1; m["in"] += u.get("input_tokens", 0); m["out"] += u.get("output_tokens", 0)
             txt = "".join(c.get("text", "") for c in r.json()["content"] if c.get("type") == "text")
             m = re.search(r"\{.*\}", txt, re.S)
             if m:
