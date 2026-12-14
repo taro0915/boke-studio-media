@@ -70,6 +70,9 @@ def save_state(st):
 
 
 # ---------- Claude ----------
+USAGE = {}  # モデルごとのトークン数と検索回数（費用の確認用、12/14）
+
+
 def claude(prompt, model="claude-sonnet-5-5", search=0, max_tokens=32000):
     """JSONを返させる。search>0 ならウェブ検索をその回数まで使わせる。"""
     msgs = [{"role": "user", "content": prompt}]
@@ -83,6 +86,10 @@ def claude(prompt, model="claude-sonnet-5-5", search=0, max_tokens=32000):
         if r.status_code != 200:
             log("APIエラー", r.status_code, r.text[:300]); time.sleep(10); continue
         j = r.json()
+        u, m = j.get("usage", {}), USAGE.setdefault(model, {"in": 0, "out": 0, "search": 0})
+        m["in"] += u.get("input_tokens", 0) + u.get("cache_read_input_tokens", 0) + u.get("cache_creation_input_tokens", 0)
+        m["out"] += u.get("output_tokens", 0)
+        m["search"] += (u.get("server_tool_use") or {}).get("web_search_requests", 0)
         if j.get("stop_reason") == "pause_turn":  # 検索の途中で止まったら続きを頼む
             msgs.append({"role": "assistant", "content": j["content"]}); continue
         txt = "".join(c.get("text", "") for c in j["content"] if c.get("type") == "text")
@@ -205,7 +212,7 @@ def build(force=False):
             log("書けず/除外", c.get("topic"), (w or {}).get("reason")); continue
         items.append(w)
     if len(items) < 3:
-        log("3本そろわず（", len(items), "本）。今日は作りません"); return 1
+        log("3本そろわず（", len(items), "本）。今日は作りません"); log("使った量:", json.dumps(USAGE, ensure_ascii=False)); return 1
     items = check(items, today)
     if len(items) < 3:
         log("チェックで落ちて3本そろわず。今日は作りません"); return 1
@@ -221,6 +228,7 @@ def build(force=False):
     st["pending"] = {"dir": key, "titles": [x["title"].replace("\n", " ") for x in items]}
     save_state(st)
     log("作成:", key)
+    log("使った量:", json.dumps(USAGE, ensure_ascii=False))
     return 0
 
 
