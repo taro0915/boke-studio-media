@@ -14,7 +14,13 @@ F = "/usr/share/fonts/opentype/noto/NotoSansCJK-{}.ttc"
 JP = 0  # ttc 内の JP は index 0
 
 
+_FALLBACK = {"Black": "Bold", "Medium": "Regular", "Bold": "Regular"}
+
+
 def font(w, s):
+    # GitHub Actions の fonts-noto-cjk には Regular と Bold しかない
+    while not os.path.exists(F.format(w)) and w in _FALLBACK:
+        w = _FALLBACK[w]
     return ImageFont.truetype(F.format(w), s, index=JP)
 
 
