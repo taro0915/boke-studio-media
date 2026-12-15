@@ -641,14 +641,18 @@
    "part": null,
    "no": 75,
    "src": null
+  },
+  "2026-12-15_2230": {
+   "time": "2026-12-15T22:19:06+09:00",
+   "kind": "donden",
+   "media_id": "17921564061547275",
+   "permalink": "https://www.instagram.com/p/Dg-Hoh8l3ys/",
+   "part": null,
+   "no": 76,
+   "src": null
   }
  },
- "pending": {
-  "dir": "2026-12-15_2230",
-  "kind": "donden",
-  "part": null,
-  "no": 76
- },
+ "pending": null,
  "extra": [],
  "skip_slots": [
   "2026-12-12_0730",
