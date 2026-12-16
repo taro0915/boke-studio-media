@@ -1,0 +1,29 @@
+{
+ "series": "C",
+ "title": "こんな上司は嫌だ",
+ "sub": "全部、見覚えがある",
+ "cta": "あなたの職場にいたのは\n何番の上司？コメントで",
+ "people": [
+  {
+   "portrait": "photorealistic portrait photo, front view, looking straight at the camera, bust shot from chest up, hands not visible, stern intimidating face, plain blurred background, natural light, 35mm, no text, no letters, no logos, no brand names, no signs, Japanese man in his 60s, short gray hair, deep frown, wearing a plain navy work jacket, blurred office background",
+   "line": "定時の5分前に\n「ちょっといい？」\nと呼び止める"
+  },
+  {
+   "portrait": "photorealistic portrait photo, front view, looking straight at the camera, bust shot from chest up, hands not visible, stern intimidating face, plain blurred background, natural light, 35mm, no text, no letters, no logos, no brand names, no signs, woman in her 40s, black hair in a tight bun, sharp eyes, wearing a dark business suit, blurred meeting room background",
+   "line": "「怒らないから言って」\nと言うので言ったら\n3時間怒られた"
+  },
+  {
+   "portrait": "photorealistic portrait photo, front view, looking straight at the camera, bust shot from chest up, hands not visible, stern intimidating face, plain blurred background, natural light, 35mm, no text, no letters, no logos, no brand names, no signs, woman in her 70s, white hair tied back, narrowed eyes, wearing a white traditional Japanese apron (kappogi), blurred kitchen background",
+   "line": "「いつでも相談して」と\n言うくせに\n相談すると舌打ち"
+  },
+  {
+   "portrait": "photorealistic portrait photo, front view, looking straight at the camera, bust shot from chest up, hands not visible, stern intimidating face, plain blurred background, natural light, 35mm, no text, no letters, no logos, no brand names, no signs, man in his 50s, short hair, trimmed beard, glaring eyes, wearing a black leather jacket, blurred parking lot background at dusk",
+   "line": "金曜17時に\n「月曜朝でいいから」\nと50ページ渡す"
+  },
+  {
+   "portrait": "photorealistic portrait photo, front view, looking straight at the camera, bust shot from chest up, hands not visible, stern intimidating face, plain blurred background, natural light, 35mm, no text, no letters, no logos, no brand names, no signs, man in his 30s, buzz cut, heavy brow, wearing a gray suit with a loosened tie, blurred office corridor background",
+   "line": "休み明け、デスクに\n付箋が37枚\n全部「至急」"
+  }
+ ],
+ "cover": 3
+}
