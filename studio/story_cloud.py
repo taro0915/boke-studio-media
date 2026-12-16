@@ -45,6 +45,10 @@ def slots():
     d = now().date().isoformat()
     if d >= TWO_FROM:  # 2026-12-13 5本→2本（本数を増やしても合計は増えず、反応が薄まって全体が沈んだため）
         lst = [(7, 30), (22, 30)]
+        # 12/17 本人：平日の夜は仕事で疲れて字を読まない（平日22時台の中央値0.9万 vs 土日1.8万・朝2万）。
+        # 平日の夜は話を作らず、写真のボケ（extra キュー）を出す。費用も下がる
+        if d >= "2026-12-17" and now().weekday() < 5:
+            lst = [(7, 30)]
     elif d >= FOUR_FROM:
         lst = [x for x in SLOTS4 if not (x == (18, 0) and now().weekday() in EXTRA_DAYS)]
     else:
