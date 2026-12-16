@@ -1,0 +1,43 @@
+name: photo
+# 平日夜22:30の写真投稿（こわもて×一言）を作って extra キューに入れる（2026-12-17 本人OK）
+on:
+  schedule:
+    - cron: "7 11 * * 1-5"    # 20:07 JST
+    - cron: "47 11 * * 1-5"   # 20:47 JST（やり直し）
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "テストで作る（キューには入れない）"
+        type: boolean
+        default: false
+concurrency:
+  group: boke-state
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  photo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pillow
+      - run: sudo apt-get install -y -qq fonts-noto-cjk >/dev/null
+      - name: make
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: python studio/photo_cloud.py ${{ inputs.force && '--force' || '' }}
+      - name: save
+        if: always()
+        run: |
+          git config user.name "boke-studio-bot"
+          git config user.email "boke-studio-bot@users.noreply.github.com"
+          git add studio/stories studio/story_state.json
+          git diff --cached --quiet || (git commit -m "photo post" && git pull --rebase --autostash && git push)
