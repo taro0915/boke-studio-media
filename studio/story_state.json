@@ -688,7 +688,12 @@
    "src": null
   }
  },
- "pending": null,
+ "pending": {
+  "dir": "2026-12-18_0730",
+  "kind": "naki",
+  "part": null,
+  "no": 81
+ },
  "extra": [],
  "skip_slots": [
   "2026-12-12_0730",
