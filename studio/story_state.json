@@ -677,16 +677,19 @@
    "part": null,
    "no": 79,
    "src": null
+  },
+  "2026-12-13_1500_iyada": {
+   "time": "2026-12-17T22:16:46+09:00",
+   "kind": "iyada",
+   "media_id": "18103457861443765",
+   "permalink": "https://www.instagram.com/p/DhDQ8koD6FR/",
+   "part": null,
+   "no": null,
+   "src": null
   }
  },
  "pending": null,
- "extra": [
-  {
-   "dir": "2026-12-13_1500_iyada",
-   "at": "2026-12-17T22:30",
-   "kind": "iyada"
-  }
- ],
+ "extra": [],
  "skip_slots": [
   "2026-12-12_0730",
   "2026-12-12_1130"
