@@ -73,6 +73,7 @@ PLAN = """あなたはInstagramアカウント「1分で読める話｜毎日更
 人物ごとに portrait（英語）を書く。必ず次を含める：
 "photorealistic portrait photo, front view, looking straight at the camera, bust shot from chest up, hands not visible, stern intimidating face, plain blurred background, natural light, 35mm, no text, no letters, no logos, no brand names, no signs"
 そこに人物の特徴（年齢30〜70代、性別、髪型、ひげ、服＝作業着・スーツ・革ジャン・割烹着など、背景の場所）を足す。
+5人のうち4人以上は日本人にする（12/17 本人OK：読者が「職場にいそう」と感じるように）。日本人の人物は portrait に必ず "Japanese man" / "Japanese woman" と書き、背景も日本の職場・商店街・駅・団地など日本らしい場所にする。
 5人は年齢・性別・服装をばらす。実在の人物・有名人・キャラクターに似せない。人種や国籍を笑いの材料にしない。
 
 JSONだけで答える：
