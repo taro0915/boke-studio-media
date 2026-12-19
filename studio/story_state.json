@@ -706,7 +706,12 @@
    "src": null
   }
  },
- "pending": null,
+ "pending": {
+  "dir": "2026-12-19_2230",
+  "kind": "sukatto",
+  "part": null,
+  "no": 83
+ },
  "extra": [],
  "skip_slots": [
   "2026-12-12_0730",
