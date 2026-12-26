@@ -1,0 +1,29 @@
+{
+ "series": "C",
+ "title": "こんな上司は嫌だ",
+ "sub": "定時5分前にだけ現れる人たち",
+ "cta": "この中で一番困る上司は何番？\nコメントで教えてください",
+ "people": [
+  {
+   "portrait": "photorealistic portrait photo, front view, looking straight at the camera, bust shot from chest up, hands not visible, stern intimidating face, plain blurred background, natural light, 35mm, no text, no letters, no logos, no brand names, no signs, Japanese man in his 50s, short buzz cut, gray work uniform, blurred Japanese small factory floor in the background",
+   "line": "定時5分前に\n「ちょっといい?」と\n隣に座ってくる"
+  },
+  {
+   "portrait": "photorealistic portrait photo, front view, looking straight at the camera, bust shot from chest up, hands not visible, stern intimidating face, plain blurred background, natural light, 35mm, no text, no letters, no logos, no brand names, no signs, Japanese woman in her 60s, short permed gray hair, white apron over a plain cardigan, blurred Japanese shopping street storefront in the background",
+   "line": "休憩に入って3分で\n「ごめん、これだけ」\nと呼びに来る"
+  },
+  {
+   "portrait": "photorealistic portrait photo, front view, looking straight at the camera, bust shot from chest up, hands not visible, stern intimidating face, plain blurred background, natural light, 35mm, no text, no letters, no logos, no brand names, no signs, Japanese man in his 40s, shaved head, short stubble beard, dark suit with no tie, blurred Japanese office meeting room in the background",
+   "line": "会議終了1分前に\n「で、結論は?」と\n最初に戻す"
+  },
+  {
+   "portrait": "photorealistic portrait photo, front view, looking straight at the camera, bust shot from chest up, hands not visible, stern intimidating face, plain blurred background, natural light, 35mm, no text, no letters, no logos, no brand names, no signs, Japanese woman in her 40s, hair tied back tightly, black business suit, blurred Japanese office corridor in the background",
+   "line": "「怒ってないよ」と\n言った3分後の\n件名が【至急】"
+  },
+  {
+   "portrait": "photorealistic portrait photo, front view, looking straight at the camera, bust shot from chest up, hands not visible, stern intimidating face, plain blurred background, natural light, 35mm, no text, no letters, no logos, no brand names, no signs, Japanese man in his 70s, gray slicked-back hair, black leather jacket, blurred Japanese train station platform at dusk in the background",
+   "line": "「軽く1杯な」の\n3軒目で\n会計を私に回す"
+  }
+ ],
+ "cover": 4
+}
