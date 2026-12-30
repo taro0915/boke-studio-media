@@ -70,6 +70,8 @@ def save_state(st):
 
 
 # ---------- Claude ----------
+import spend  # noqa: E402  12/31 月の使用額を記録
+
 USAGE = {}  # モデルごとのトークン数と検索回数（費用の確認用、12/14）
 
 
@@ -90,6 +92,7 @@ def claude(prompt, model="claude-sonnet-5-5", search=0, max_tokens=32000):
         m["in"] += u.get("input_tokens", 0) + u.get("cache_read_input_tokens", 0) + u.get("cache_creation_input_tokens", 0)
         m["out"] += u.get("output_tokens", 0)
         m["search"] += (u.get("server_tool_use") or {}).get("web_search_requests", 0)
+        spend.add(model, u.get("input_tokens", 0) + u.get("cache_read_input_tokens", 0) + u.get("cache_creation_input_tokens", 0), u.get("output_tokens", 0), (u.get("server_tool_use") or {}).get("web_search_requests", 0))
         if j.get("stop_reason") == "pause_turn":  # 検索の途中で止まったら続きを頼む
             msgs.append({"role": "assistant", "content": j["content"]}); continue
         txt = "".join(c.get("text", "") for c in j["content"] if c.get("type") == "text")

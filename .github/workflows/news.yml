@@ -40,7 +40,7 @@ jobs:
         run: |
           git config user.name "boke-studio-bot"
           git config user.email "boke-studio-bot@users.noreply.github.com"
-          git add studio/news studio/news_state.json 2>/dev/null || true
+          git add studio/news studio/news_state.json studio/spend.json 2>/dev/null || true
           git diff --cached --quiet || (git commit -m "news build" && git pull --rebase --autostash && git push)
       - name: publish
         if: always() && !inputs.force

@@ -357,6 +357,10 @@ CRITIC = """あなたはInstagramの編集長です。次の{n}本の下書き�
 JSONだけを返す: {{"scores": [各下書きの合計点], "slides": [...], "question": "...", "tags": [5個]}}"""
 
 
+import spend  # noqa: E402  12/31 月の使用額を記録（上限100ドルに当たって止まったため）
+
+JUDGE_MODEL = "claude-sonnet-5-5"  # 12/31 採点・点検だけSonnetに（書く部分はOpusのまま。費用を月100ドルに収めるため）
+
 USAGE = {}  # モデルごとのトークン数（費用の確認用、12/14）
 
 
@@ -378,6 +382,7 @@ def claude(prompt, max_tokens=16000, model="claude-sonnet-5-5"):
         if r.status_code == 200:
             u, m = r.json().get("usage", {}), USAGE.setdefault(model, {"calls": 0, "in": 0, "out": 0})
             m["calls"] += 1; m["in"] += u.get("input_tokens", 0); m["out"] += u.get("output_tokens", 0)
+            spend.add(model, u.get("input_tokens", 0), u.get("output_tokens", 0))
             txt = "".join(c.get("text", "") for c in r.json()["content"] if c.get("type") == "text")
             m = re.search(r"\{.*\}", txt, re.S)
             if m:
@@ -470,7 +475,7 @@ def pick_loglines(kind_text, recent):
     cands = (r or {}).get("loglines") or []
     if len(cands) < 5:
         return []
-    p = claude(PICK.format(recent=recent or "（なし）", cands="\n".join(f"- {c}" for c in cands)), max_tokens=16000, model="claude-opus-5-5")
+    p = claude(PICK.format(recent=recent or "（なし）", cands="\n".join(f"- {c}" for c in cands)), max_tokens=16000, model=JUDGE_MODEL)
     picks = (p or {}).get("picks") or []
     log("企画:", picks)
     return picks[:3]
@@ -513,7 +518,7 @@ def logic_check(slides, style="大人向けの小説の文体を崩さない。"
     """2026-12-09 「意味がわからない」が2回目。読者テストは好意的に補ってしまう → Opusに辻褄だけを問い詰めさせ、穴があれば直す（最大2回）"""
     for _ in range(2):
         body = "\n".join(f"{i}. {x}" for i, x in enumerate(slides, 1))
-        r = claude(LOGIC.format(body=body), max_tokens=12000, model="claude-opus-5-5")
+        r = claude(LOGIC.format(body=body), max_tokens=12000, model=JUDGE_MODEL)
         if not r:
             return slides
         log("辻褄チェック:", r.get("ok"), r.get("problems"))
@@ -736,7 +741,7 @@ def sharpen_hook(slides):
         cands = [c.strip() for c in (r or {}).get("candidates", []) if c and len(c.strip()) <= 40]
         if not cands:
             return slides[0]
-        j = claude(HOOK_JUDGE.format(cur=slides[0], cands="\n".join(f"- {c}" for c in cands)), max_tokens=12000, model="claude-opus-5-5")
+        j = claude(HOOK_JUDGE.format(cur=slides[0], cands="\n".join(f"- {c}" for c in cands)), max_tokens=12000, model=JUDGE_MODEL)
         log("1枚目の審査:", (j or {}).get("why", "")[:120])
         b = (j or {}).get("best", "").strip()
         if b and len(b) <= 50:
@@ -1006,6 +1011,8 @@ def build(force=False):
     slot = f"{today}_{nxt_slot.strftime('%H%M')}" if nxt_slot else f"{today}_{now().hour:02d}"
     if not force and (nxt_slot is None or slot in st["posted"]):
         log("投稿枠ではないので作りません"); return 0
+    if not force and spend.over():  # 12/31 月の上限に当たって何日も止まらないよう、話はここで止めて写真投稿だけ続ける
+        log(f"今月の使用額が約{spend.month_total():.1f}ドルで{spend.GUARD_USD:.0f}ドルを超えたので、月末まで話は作りません"); return 0
     if not force and slot in st.get("skip_slots", []):  # 2026-12-11 実話の手作り投稿（extra）に枠を譲る
         log("この枠は手作り投稿に譲るので作りません:", slot); return 0
     # 作ると決まったときだけ、最新の数字を取り直す（学習用。読むだけ）

@@ -12,6 +12,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import requests
+import spend  # 12/31 月の使用額を記録
 from PIL import Image, ImageDraw, ImageFont
 
 JST = ZoneInfo("Asia/Tokyo")
@@ -41,6 +42,7 @@ def claude(content, model="claude-sonnet-5-5", max_tokens=16000):
         if r.status_code == 200:
             j = r.json()
             log("使った量:", model, j.get("usage", {}).get("input_tokens"), j.get("usage", {}).get("output_tokens"))
+            spend.add(model, j.get("usage", {}).get("input_tokens"), j.get("usage", {}).get("output_tokens"))
             txt = "".join(c.get("text", "") for c in j["content"] if c.get("type") == "text")
             m = re.search(r"\{.*\}", txt, re.S)
             if m:

@@ -74,7 +74,7 @@ jobs:
       - name: story save images
         if: always()
         run: |
-          git add studio/stories studio/story_state.json studio/reports/ig_latest.json 2>/dev/null || true
+          git add studio/stories studio/story_state.json studio/reports/ig_latest.json studio/spend.json 2>/dev/null || true
           git diff --cached --quiet || (git commit -m "story build" && git pull --rebase --autostash && git push)
       - name: story publish
         if: always()
