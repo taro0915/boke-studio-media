@@ -33,6 +33,16 @@ def log(*a):
     print(now().strftime("%H:%M:%S"), *a, flush=True)
 
 
+# 2027-01-01 本人：祝日・年末年始は休みの人が多いので土日と同じ扱い（夜も話、写真投稿はなし）
+HOLIDAYS = {"2027-01-01", "2027-01-02", "2027-01-03", "2027-01-11", "2027-02-11", "2027-02-23", "2027-03-22",
+            "2027-04-29", "2027-05-03", "2027-05-04", "2027-05-05", "2027-07-19", "2027-08-11", "2027-09-20",
+            "2027-09-23", "2027-10-11", "2027-11-03", "2027-11-23", "2027-12-29", "2027-12-30", "2027-12-31"}
+
+
+def workday(t):
+    return t.weekday() < 5 and t.date().isoformat() not in HOLIDAYS
+
+
 # ---------- Claude ----------
 def claude(content, model="claude-sonnet-5-5", max_tokens=16000):
     for _ in range(3):
@@ -187,7 +197,7 @@ def ph(b, t, lab, cta=None):
 
 def main(force=False):
     t = now()
-    if not force and t.weekday() >= 5:
+    if not force and not workday(t):
         log("土日は話の投稿なので作りません"); return 0
     key = f"{t:%Y-%m-%d}_2230_photo"
     st = json.loads(STATE.read_text(encoding="utf-8"))
