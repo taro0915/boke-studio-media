@@ -758,14 +758,18 @@
    "part": null,
    "no": 88,
    "src": null
+  },
+  "2027-01-02_0730": {
+   "time": "2027-01-02T07:19:17+09:00",
+   "kind": "sukatto",
+   "media_id": "18511402510109541",
+   "permalink": "https://www.instagram.com/p/Dhq292_DV3g/",
+   "part": null,
+   "no": 89,
+   "src": null
   }
  },
- "pending": {
-  "dir": "2027-01-02_0730",
-  "kind": "sukatto",
-  "part": null,
-  "no": 89
- },
+ "pending": null,
  "extra": [],
  "skip_slots": [
   "2026-12-12_0730",
