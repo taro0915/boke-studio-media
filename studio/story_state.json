@@ -742,7 +742,12 @@
    "src": null
   }
  },
- "pending": null,
+ "pending": {
+  "dir": "2027-01-01_1230",
+  "kind": "unlucky",
+  "part": null,
+  "no": 87
+ },
  "extra": [],
  "skip_slots": [
   "2026-12-12_0730",
