@@ -1,0 +1,29 @@
+{
+ "series": "C",
+ "title": "こんな職場の人は嫌だ",
+ "sub": "怖いのは顔じゃなく行動です",
+ "cta": "一番いやなのは何番？\nコメントで教えてください",
+ "people": [
+  {
+   "portrait": "photorealistic portrait photo, front view, looking straight at the camera, bust shot from chest up, hands not visible, stern intimidating face, plain blurred background, natural light, 35mm, no text, no letters, no logos, no brand names, no signs, Japanese man in his 50s, short graying hair, gray work jacket without logos, blurred Japanese warehouse in the background",
+   "line": "17時59分に\n「ちょっといい？」\nと言う先輩"
+  },
+  {
+   "portrait": "photorealistic portrait photo, front view, looking straight at the camera, bust shot from chest up, hands not visible, stern intimidating face, plain blurred background, natural light, 35mm, no text, no letters, no logos, no brand names, no signs, Japanese woman in her 60s, short permed hair, white apron over plain clothes, blurred Japanese shopping street in the background",
+   "line": "シフト表で\n自分の休みだけ\n太字にする店長"
+  },
+  {
+   "portrait": "photorealistic portrait photo, front view, looking straight at the camera, bust shot from chest up, hands not visible, stern intimidating face, plain blurred background, natural light, 35mm, no text, no letters, no logos, no brand names, no signs, Japanese man in his 40s, slicked-back hair, dark suit and plain tie, thin stubble, blurred Japanese office meeting room in the background",
+   "line": "会議の最後に\n「質問は？」と言って\n0.5秒で閉じる上司"
+  },
+  {
+   "portrait": "photorealistic portrait photo, front view, looking straight at the camera, bust shot from chest up, hands not visible, stern intimidating face, plain blurred background, natural light, 35mm, no text, no letters, no logos, no brand names, no signs, Japanese woman in her 30s, hair tied back tightly, plain gray office cardigan, blurred Japanese office desks in the background",
+   "line": "共有フォルダに\n「最終_改_最終2」を\n8個置く同僚"
+  },
+  {
+   "portrait": "photorealistic portrait photo, front view, looking straight at the camera, bust shot from chest up, hands not visible, stern intimidating face, plain blurred background, natural light, 35mm, no text, no letters, no logos, no brand names, no signs, Japanese man in his 60s, shaved head, thick eyebrows, dark jacket over open-collar shirt, blurred Japanese office corridor in the background",
+   "line": "「怒らないから言って」\nと言うので言ったら\n普通に怒る上司"
+  }
+ ],
+ "cover": 4
+}
