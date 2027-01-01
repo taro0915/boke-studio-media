@@ -59,6 +59,8 @@ def slots():
         # 平日の夜は話を作らず、写真のボケ（extra キュー）を出す。費用も下がる
         if d >= "2026-12-17" and workday(now()):
             lst = [(7, 30)]
+        if d == "2027-01-01":  # 1/1 本人：API上限で朝7:30が出なかったので、昼12:30に1本足す
+            lst = [(7, 30), (12, 30), (22, 30)]
     elif d >= FOUR_FROM:
         lst = [x for x in SLOTS4 if not (x == (18, 0) and now().weekday() in EXTRA_DAYS)]
     else:
